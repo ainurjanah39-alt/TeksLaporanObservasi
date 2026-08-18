@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Maya · Teks Laporan Hasil Observasi: Kunang-kunang</title>
+<style>
+:root{
+  --bg-deep:#070b1c;
+  --bg-deep2:#040611;
+  --bg-panel:#0e1430;
+  --bg-panel2:#131b42;
+  --glow:#d7ff4f;
+  --glow-soft:#a9e86b;
+  --moon:#b9b8ff;
+  --ink:#f3f2ea;
+  --muted:#94a0c9;
+  --line:rgba(215,255,79,.20);
+  --danger:#ff6b6b;
+  --good:#7cffb2;
+  --splash-img:url('assets/images/bg-splash.jpg');
+  --font-display:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,'Noto Serif',serif;
+  --font-body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --font-mono:ui-monospace,'Cascadia Mono','Segoe UI Mono','SFMono-Regular',Consolas,'Liberation Mono',monospace;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;margin:0;}
+body{
+  background:#000;
+  color:var(--ink);
+  font-family:var(--font-body);
+  overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  -webkit-tap-highlight-color:transparent;
+}
+button{font-family:inherit;}
+::selection{background:var(--glow);color:#0a0e1f;}
+
+.stage{
+  container-type:inline-size;
+  container-name:lab;
+  position:relative;
+  width:min(100vw,177.78vh);
+  height:min(100vh,56.25vw);
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(155,140,255,.10), transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(215,255,79,.07), transparent 55%),
+    linear-gradient(160deg,var(--bg-deep),var(--bg-deep2) 75%);
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 40px 90px rgba(0,0,0,.65), inset 0 0 0 1px rgba(255,255,255,.04);
+  display:flex;flex-direction:column;
+  font-size:clamp(12px,1.05cqw,16px);
+}
+.ambient-layer{position:absolute;inset:0;pointer-events:none;z-index:1;}
+.ambient-firefly{
+  position:absolute;width:3px;height:3px;border-radius:50%;
+  background:var(--glow);box-shadow:0 0 6px 1px var(--glow);
+  opacity:.45;filter:blur(.2px);
+  animation:blink 5s ease-in-out infinite, drift 8s ease-in-out infinite;
+}
+
+/* ---------- header ---------- */
+.topbar{
+  position:relative;z-index:3;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:clamp(8px,1cqw,16px) clamp(14px,1.6cqw,26px);
+  border-bottom:1px solid rgba(255,255,255,.06);
+  background:linear-gradient(180deg,rgba(255,255,255,.03),transparent);
+  flex:0 0 auto;
+}
+.brand{display:flex;align-items:center;gap:.7em;}
+.brand-icon{font-size:clamp(1.4rem,2.2cqw,2rem);filter:drop-shadow(0 0 8px rgba(215,255,79,.5));}
+.brand-logo{width:clamp(2.2rem,3.4cqw,3rem);height:clamp(2.2rem,3.4cqw,3rem);object-fit:contain;filter:drop-shadow(0 0 8px rgba(215,255,79,.5));flex-shrink:0;}
+.brand-text h1{
+  margin:0;font-family:var(--font-display);font-weight:600;
+  font-size:clamp(.95rem,1.5cqw,1.3rem);letter-spacing:.2px;color:var(--ink);
+}
+.brand-text p{
+  margin:.15em 0 0;color:var(--muted);font-size:clamp(.65rem,.85cqw,.8rem);
+  font-family:var(--font-mono);
+}
+.topbar-actions{display:flex;align-items:center;gap:.5em;}
+.icon-btn{
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+  color:var(--ink);width:2.2em;height:2.2em;border-radius:50%;
+  font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:.15s;
+}
+.icon-btn:hover{background:rgba(255,255,255,.1);transform:translateY(-1px);}
+.reset-btn{
+  background:linear-gradient(135deg,#3a2740,#2a1f3d);
+  border:1px solid rgba(255,107,107,.35);color:#ffd9d9;
+  padding:.5em 1em;border-radius:999px;cursor:pointer;font-weight:600;
+  font-size:clamp(.7rem,.85cqw,.82rem);display:flex;align-items:center;gap:.4em;
+  transition:.15s;
+}
+.reset-btn:hover{background:linear-gradient(135deg,#4a3050,#352349);transform:translateY(-1px);}
+.reset-btn:active{transform:translateY(0);}
+
+/* ---------- tabs ---------- */
+.tabs{
+  position:relative;z-index:3;
+  display:flex;gap:.4em;
+  padding:.6em clamp(14px,1.6cqw,26px) 0;
+  flex:0 0 auto;
+}
+.tab-btn{
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.07);border-bottom:none;
+  color:var(--muted);padding:.6em 1.1em;border-radius:10px 10px 0 0;
+  cursor:pointer;font-size:clamp(.72rem,.95cqw,.88rem);font-weight:600;
+  display:flex;align-items:center;gap:.45em;transition:.15s;
+}
+.tab-btn:hover{color:var(--ink);background:rgba(255,255,255,.06);}
+.tab-btn.active{
+  background:var(--bg-panel);color:var(--glow);
+  border-color:rgba(215,255,79,.3);
+  box-shadow:0 -2px 14px rgba(215,255,79,.08);
+}
+
+/* ---------- content ---------- */
+.content{
+  position:relative;flex:1;z-index:2;
+  background:var(--bg-panel);
+  margin:0 0 0 0;border-top:1px solid rgba(215,255,79,.12);
+  overflow:hidden;
+}
+.panel{
+  position:absolute;inset:0;display:none;
+  overflow-y:auto;
+  padding:clamp(12px,1.6cqw,22px) clamp(16px,2cqw,28px);
+}
+.panel.active{display:block;}
+.panel::-webkit-scrollbar{width:7px;}
+.panel::-webkit-scrollbar-thumb{background:rgba(215,255,79,.22);border-radius:4px;}
+.panel::-webkit-scrollbar-track{background:transparent;}
+
+h2.panel-title{
+  font-family:var(--font-display);font-weight:600;color:var(--ink);
+  font-size:clamp(1.05rem,1.7cqw,1.5rem);margin:0 0 .15em;
+}
+.panel-sub{color:var(--muted);font-size:clamp(.72rem,.85cqw,.85rem);margin:0 0 .9em;}
+.eyebrow{
+  font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.12em;
+  font-size:clamp(.6rem,.7cqw,.7rem);color:var(--glow-soft);margin:0 0 .3em;
+}
+
+/* ===== TEORI ===== */
+.struktur-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.7em;margin-bottom:.8em;}
+.struktur-card{
+  background:var(--bg-panel2);border:1px solid var(--line);border-radius:12px;
+  padding:.8em .9em;cursor:pointer;text-align:left;color:var(--ink);transition:.15s;
+}
+.struktur-card .num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:1.6em;height:1.6em;border-radius:50%;background:rgba(215,255,79,.12);
+  color:var(--glow);font-family:var(--font-mono);font-size:.72em;font-weight:600;
+  margin-bottom:.45em;
+}
+.struktur-card h3{margin:0 0 .25em;font-family:var(--font-display);font-size:clamp(.82rem,1cqw,.95rem);}
+.struktur-card p{margin:0;color:var(--muted);font-size:clamp(.68rem,.78cqw,.78rem);line-height:1.4;}
+.struktur-card.active-info,.chip.active-info{
+  border-color:var(--glow);box-shadow:0 0 0 2px rgba(215,255,79,.18);background:#161d44;
+}
+
+.chip-group{display:flex;flex-wrap:wrap;gap:.45em;margin-bottom:.6em;}
+.chip{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+  color:var(--ink);padding:.4em .85em;border-radius:999px;cursor:pointer;
+  font-size:clamp(.68rem,.78cqw,.8rem);transition:.15s;
+}
+.chip:hover{background:rgba(255,255,255,.08);}
+
+.contoh-box{
+  background:linear-gradient(135deg,#11183d,#0c1230);
+  border:1px solid rgba(155,140,255,.25);border-radius:12px;
+  padding:.85em 1em;display:flex;gap:.7em;align-items:flex-start;
+}
+.contoh-box .ic{font-size:1.3em;line-height:1;}
+.contoh-box h4{margin:0 0 .25em;color:var(--moon);font-family:var(--font-display);font-size:clamp(.8rem,.95cqw,.92rem);}
+.contoh-box p{margin:0;color:var(--ink);font-size:clamp(.74rem,.85cqw,.86rem);line-height:1.5;}
+
+/* ===== PROSEDUR ===== */
+.prosedur-grid{display:grid;grid-template-columns:1fr 1fr;gap:1em;margin-bottom:.8em;}
+.prosedur-col h3{
+  font-family:var(--font-display);font-weight:600;color:var(--glow-soft);
+  font-size:clamp(.82rem,1cqw,.95rem);margin:0 0 .55em;display:flex;align-items:center;gap:.4em;
+}
+.step-list{display:flex;flex-direction:column;gap:.4em;}
+.step-btn{
+  display:flex;align-items:center;gap:.6em;
+  background:var(--bg-panel2);border:1px solid var(--line);border-radius:10px;
+  padding:.5em .7em;cursor:pointer;color:var(--ink);text-align:left;transition:.15s;
+  font-size:clamp(.72rem,.85cqw,.84rem);
+}
+.step-btn .dot{
+  flex:0 0 auto;width:1.5em;height:1.5em;border-radius:50%;
+  background:rgba(255,255,255,.06);color:var(--muted);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-mono);font-size:.72em;font-weight:600;
+}
+.step-btn:hover{background:#161d44;}
+.step-btn.active{border-color:var(--glow);background:#161d44;}
+.step-btn.active .dot{background:var(--glow);color:#10160a;}
+.prosedur-detail{
+  background:linear-gradient(135deg,#11183d,#0c1230);
+  border:1px solid rgba(155,140,255,.25);border-radius:12px;
+  padding:.85em 1em;font-size:clamp(.74rem,.85cqw,.86rem);line-height:1.5;color:var(--ink);
+  min-height:2.6em;
+}
+
+/* ===== SIMULASI ===== */
+.subtabs{display:flex;gap:.5em;margin-bottom:.7em;}
+.subtab-btn{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+  color:var(--muted);padding:.45em 1em;border-radius:999px;cursor:pointer;
+  font-size:clamp(.72rem,.85cqw,.84rem);font-weight:600;transition:.15s;
+}
+.subtab-btn.active{background:rgba(215,255,79,.12);border-color:var(--glow);color:var(--glow);}
+.subview{display:none;}
+.subview.active{display:block;}
+
+/* === LAB INTERAKTIF LAYOUT === */
+.lab-layout{display:grid;grid-template-columns:1fr 260px;gap:.8em;align-items:start;}
+.lab-left{display:flex;flex-direction:column;gap:.6em;}
+
+/* === SCENE === */
+.obs-scene{
+  position:relative;height:clamp(150px,28cqw,230px);
+  border-radius:14px;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(80,90,150,.35), transparent 60%),
+    linear-gradient(180deg,#070a1c 0%, #0a0f26 55%, #0c1322 100%);
+  border:1px solid rgba(255,255,255,.07);
+  transition:background 0.8s ease;
+}
+.moon{
+  position:absolute;top:10%;right:12%;width:clamp(20px,4cqw,34px);height:clamp(20px,4cqw,34px);
+  border-radius:50%;background:radial-gradient(circle at 35% 35%,#fdfdf6,#cfd0e6);
+  box-shadow:0 0 22px 6px rgba(230,232,255,.25);
+  transition: opacity 0.5s;
+}
+.sun{
+  position:absolute;top:10%;right:12%;width:clamp(20px,4cqw,34px);height:clamp(20px,4cqw,34px);
+  border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff9c4,#ffcc02);
+  box-shadow:0 0 28px 10px rgba(255,200,0,.45);
+  display:none; opacity:0; transition:opacity 0.5s;
+}
+.tree-row{position:absolute;bottom:0;left:0;right:0;height:38%;
+  background:linear-gradient(180deg,transparent,rgba(3,5,12,.95) 60%);
+}
+.tree{
+  position:absolute;bottom:0;width:0;height:0;
+  border-left:14px solid transparent;border-right:14px solid transparent;
+  border-bottom:46px solid rgba(4,8,18,.92);
+}
+.grass{position:absolute;bottom:0;left:0;right:0;height:14%;background:rgba(2,4,10,.96);}
+/* Kunang-kunang kini ditangani Canvas (ff-glow & obs-firefly CSS dihapus) */
+.obs-hint{
+  position:absolute;left:10px;bottom:8px;color:rgba(255,255,255,.5);
+  font-family:var(--font-mono);font-size:.65rem;
+}
+/* Stars in the night sky */
+.obs-scene::before{
+  content:'';
+  position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    radial-gradient(1px 1px at 8% 12%, rgba(255,255,255,.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 22% 8%,  rgba(255,255,255,.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 35% 15%, rgba(255,255,255,.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 48% 6%,  rgba(255,255,255,.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 58% 18%, rgba(255,255,255,.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 70% 9%,  rgba(255,255,255,.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 15% 28%, rgba(255,255,255,.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 80% 22%, rgba(255,255,255,.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 14%, rgba(255,255,255,.4) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 42% 24%, rgba(255,255,255,.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 63% 30%, rgba(255,255,255,.35) 0%, transparent 100%);
+  animation:star-twinkle 6s ease-in-out infinite alternate;
+  transition: opacity .5s;
+}
+.obs-scene.daytime::before{ opacity:0; }
+@keyframes star-twinkle{
+  0%   { opacity:.6; }
+  50%  { opacity:.9; }
+  100% { opacity:.55; }
+}
+.obs-scene.daytime{
+  background:
+    linear-gradient(180deg,#1a3a6b 0%, #2d5f8f 40%, #1a4a30 70%, #0a2a15 100%);
+}
+/* Fog overlay */
+.fog-layer{
+  position:absolute;inset:0;pointer-events:none;
+  background:rgba(180,200,220,.0);
+  transition:background 0.6s;
+}
+.obs-scene.foggy .fog-layer{background:rgba(180,200,220,.28);}
+/* Water/river element */
+.river{
+  position:absolute;bottom:14%;left:0;right:0;height:8%;
+  background:linear-gradient(to right,rgba(30,80,130,.6),rgba(50,120,180,.4),rgba(30,80,130,.6));
+  opacity:0;transition:opacity 0.6s;
+}
+.obs-scene.has-river .river{opacity:1;}
+/* Pollution overlay */
+.pollution-layer{
+  position:absolute;inset:0;pointer-events:none;
+  background:rgba(80,60,20,.0);
+  transition:background 0.6s;
+}
+.obs-scene.polluted .pollution-layer{background:rgba(80,60,20,.45);}
+
+/* === CONTROL PANEL === */
+.ctrl-panel{
+  background:var(--bg-panel2);border:1px solid var(--line);border-radius:14px;
+  padding:.7em .8em;display:flex;flex-direction:column;gap:.5em;
+}
+.ctrl-section{border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:.5em;margin-bottom:.2em;}
+.ctrl-section:last-child{border-bottom:none;padding-bottom:0;}
+.ctrl-label{
+  font-family:var(--font-mono);font-size:.65rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);margin-bottom:.4em;display:flex;align-items:center;gap:.4em;
+}
+.ctrl-label span{font-size:.9em;}
+
+/* Tool picker */
+.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:.3em;}
+.tool-btn{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+  color:var(--ink);border-radius:8px;padding:.4em .5em;cursor:pointer;
+  font-size:clamp(.65rem,.75cqw,.75rem);font-weight:600;transition:.15s;
+  display:flex;align-items:center;gap:.3em;text-align:left;
+}
+.tool-btn:hover{background:rgba(255,255,255,.1);}
+.tool-btn.active{background:rgba(215,255,79,.12);border-color:var(--glow);color:var(--glow);}
+.tool-btn.equipped{border-color:rgba(124,255,178,.4);color:var(--good);}
+
+/* Sliders */
+.slider-row{display:flex;flex-direction:column;gap:.25em;}
+.slider-header{display:flex;justify-content:space-between;align-items:center;}
+.slider-name{font-size:.72rem;color:var(--ink);}
+.slider-val{font-family:var(--font-mono);font-size:.7rem;color:var(--glow);background:rgba(215,255,79,.1);padding:.1em .4em;border-radius:4px;}
+input[type=range].eco-slider{
+  width:100%;height:4px;border-radius:2px;
+  accent-color:var(--glow);cursor:pointer;background:rgba(255,255,255,.12);
+}
+
+/* Eco badge indicators */
+.eco-indicators{display:flex;gap:.35em;flex-wrap:wrap;}
+.eco-badge{
+  font-size:.62rem;padding:.2em .5em;border-radius:999px;font-weight:700;
+  border:1px solid;transition:all .3s;
+}
+.eco-badge.ok{background:rgba(124,255,178,.1);border-color:rgba(124,255,178,.3);color:var(--good);}
+.eco-badge.warn{background:rgba(255,193,7,.1);border-color:rgba(255,193,7,.4);color:#ffc107;}
+.eco-badge.bad{background:rgba(255,107,107,.1);border-color:rgba(255,107,107,.35);color:var(--danger);}
+
+/* Data log */
+.obs-log{
+  background:var(--bg-panel2);border:1px solid var(--line);border-radius:12px;
+  padding:.6em .8em;font-size:.72rem;color:var(--ink);line-height:1.7;
+  min-height:3.5em;max-height:5em;overflow-y:auto;
+  font-family:var(--font-mono);
+}
+.obs-log::-webkit-scrollbar{width:4px;}
+.obs-log::-webkit-scrollbar-thumb{background:rgba(215,255,79,.15);border-radius:2px;}
+.log-line{display:flex;gap:.5em;align-items:baseline;}
+.log-time{color:var(--glow);opacity:.7;flex-shrink:0;}
+.log-line.warn .log-msg{color:#ffc107;}
+.log-line.good .log-msg{color:var(--good);}
+
+/* Action bar */
+.obs-controls{display:flex;gap:.5em;flex-wrap:wrap;}
+.btn{
+  border:none;border-radius:10px;padding:.55em 1.05em;cursor:pointer;font-weight:600;
+  font-size:clamp(.7rem,.85cqw,.84rem);display:inline-flex;align-items:center;gap:.4em;
+  transition:.15s;
+}
+.btn-primary{background:linear-gradient(135deg,var(--glow),var(--glow-soft));color:#10160a;}
+.btn-primary:hover{filter:brightness(1.07);transform:translateY(-1px);}
+.btn-ghost{background:rgba(255,255,255,.06);color:var(--ink);border:1px solid rgba(255,255,255,.1);}
+.btn-ghost:hover{background:rgba(255,255,255,.1);}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;filter:none;}
+
+/* Catatan data panel */
+.obs-data-compact{
+  background:var(--bg-panel2);border:1px solid var(--line);border-radius:12px;
+  padding:.6em .8em;display:flex;flex-direction:column;gap:.45em;
+}
+.obs-data-compact h3{margin:0;font-family:var(--font-display);font-size:clamp(.78rem,.95cqw,.9rem);color:var(--glow-soft);}
+.obs-result{font-size:clamp(.68rem,.8cqw,.8rem);line-height:1.7;color:var(--ink);min-height:4em;}
+.obs-result b{color:var(--moon);}
+
+/* Firefly tooltip */
+.ff-tooltip{
+  position:absolute;background:rgba(7,11,28,.92);border:1px solid var(--glow);
+  color:var(--ink);font-size:.68rem;border-radius:8px;padding:.3em .6em;
+  pointer-events:none;z-index:10;white-space:nowrap;
+  transform:translate(-50%,-130%);opacity:0;transition:opacity .2s;
+}
+
+/* === STRUCTURE LAB (existing, kept) === */
+.struktur-intro{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6em;gap:.6em;flex-wrap:wrap;}
+.struktur-intro p{margin:0;color:var(--muted);font-size:clamp(.7rem,.8cqw,.82rem);}
+.skor{
+  font-family:var(--font-mono);background:rgba(215,255,79,.12);
+  color:var(--glow);padding:.3em .8em;border-radius:999px;font-size:.78rem;font-weight:600;
+}
+.zones{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em;}
+.zone{
+  background:rgba(255,255,255,.02);border:1.5px dashed var(--line);border-radius:12px;
+  padding:.6em;min-height:clamp(85px,15cqw,130px);display:flex;flex-direction:column;gap:.35em;
+  cursor:pointer;
+}
+.zone-head{font-family:var(--font-display);font-weight:600;font-size:clamp(.7rem,.82cqw,.8rem);color:var(--glow-soft);}
+.zone-body{display:flex;flex-direction:column;gap:.3em;flex:1;}
+@keyframes shakeX{0%,100%{transform:translateX(0);}20%{transform:translateX(-6px);}40%{transform:translateX(6px);}60%{transform:translateX(-4px);}80%{transform:translateX(4px);}}
+.zone.shake{animation:shakeX .4s ease;border-color:var(--danger);}
+
+.card-pool{display:flex;flex-wrap:wrap;gap:.4em;margin-top:.6em;max-height:clamp(60px,11cqw,95px);overflow-y:auto;padding-right:2px;}
+.card-pool::-webkit-scrollbar{width:6px;}
+.card-pool::-webkit-scrollbar-thumb{background:rgba(215,255,79,.2);border-radius:4px;}
+.sentence-card{
+  background:var(--bg-panel2);border:1px solid var(--line);color:var(--ink);
+  padding:.45em .7em;border-radius:8px;font-size:clamp(.65rem,.75cqw,.76rem);
+  line-height:1.3;cursor:pointer;text-align:left;max-width:230px;
+}
+.sentence-card.selected{border-color:var(--glow);box-shadow:0 0 0 2px rgba(215,255,79,.22);}
+.sentence-card.placed{opacity:.55;cursor:default;}
+.struktur-sukses{
+  display:none;margin-top:.6em;background:rgba(124,255,178,.1);border:1px solid rgba(124,255,178,.4);
+  color:var(--good);padding:.6em .9em;border-radius:10px;font-size:clamp(.72rem,.85cqw,.84rem);font-weight:600;
+}
+
+/* ===== LKPD ===== */
+.lkpd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1em;margin-bottom:.6em;flex-wrap:wrap;}
+.identitas{display:flex;gap:.6em;flex-wrap:wrap;}
+.identitas label{display:flex;flex-direction:column;gap:.25em;font-size:clamp(.65rem,.75cqw,.75rem);color:var(--muted);}
+.identitas input{
+  background:var(--bg-panel2);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+  padding:.4em .6em;font-size:clamp(.72rem,.82cqw,.82rem);width:11em;font-family:inherit;
+}
+.lkpd-actions{display:flex;gap:.5em;}
+.lkpd-petunjuk{
+  background:rgba(155,140,255,.08);border:1px solid rgba(155,140,255,.25);border-radius:10px;
+  padding:.55em .8em;font-size:clamp(.66rem,.78cqw,.78rem);color:var(--moon);margin-bottom:.7em;
+}
+.lkpd-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7em;}
+.lkpd-item label{
+  display:block;font-size:clamp(.7rem,.82cqw,.82rem);color:var(--ink);margin-bottom:.35em;font-weight:600;
+}
+.lkpd-item label span{color:var(--glow-soft);font-family:var(--font-mono);margin-right:.3em;}
+.lkpd-item textarea{
+  width:100%;resize:none;background:var(--bg-panel2);border:1px solid var(--line);
+  border-radius:10px;color:var(--ink);padding:.55em .7em;font-family:inherit;
+  font-size:clamp(.68rem,.8cqw,.8rem);line-height:1.45;height:clamp(58px,11cqw,90px);
+}
+.lkpd-item textarea:focus,.identitas input:focus,.sentence-card:focus-visible,.btn:focus-visible,.tab-btn:focus-visible{
+  outline:2px solid var(--glow);outline-offset:1px;
+}
+
+/* ===== PENGEMBANG ===== */
+.dev-wrap{display:flex;gap:1.2em;align-items:center;height:100%;min-height:clamp(220px,35cqw,330px);}
+.dev-avatar{
+  flex:0 0 auto;width:clamp(88px,11.5cqw,140px);aspect-ratio:4/5;
+  border-radius:14px;overflow:hidden;
+  background:linear-gradient(135deg,var(--glow),#8e7bff);
+  padding:3px;
+  box-shadow:0 0 0 6px rgba(215,255,79,.08),0 0 30px rgba(155,140,255,.25);
+}
+.dev-avatar img{
+  width:100%;height:100%;display:block;object-fit:cover;object-position:50% 22%;
+  border-radius:11px;background:#fff;
+}
+.dev-info h2{margin:0 0 .15em;font-family:var(--font-display);font-size:clamp(1.05rem,1.7cqw,1.5rem);}
+.dev-info .role{color:var(--glow-soft);font-size:clamp(.72rem,.85cqw,.85rem);margin:0 0 .8em;font-weight:600;}
+.dev-meta{display:grid;grid-template-columns:auto 1fr;gap:.35em 1em;font-size:clamp(.72rem,.85cqw,.85rem);}
+.dev-meta dt{color:var(--muted);font-family:var(--font-mono);font-size:.85em;}
+.dev-meta dd{margin:0;color:var(--ink);}
+.dev-note{
+  margin-top:.9em;padding:.7em .9em;border-radius:10px;
+  background:linear-gradient(135deg,#11183d,#0c1230);border:1px solid rgba(155,140,255,.25);
+  color:var(--ink);font-size:clamp(.68rem,.82cqw,.82rem);line-height:1.55;max-width:34em;
+}
+
+
+/* ===== REFERENSI ===== */
+.ref-section{margin-bottom:1.1em;}
+.ref-section-title{
+  font-family:var(--font-display);font-weight:600;color:var(--glow-soft);
+  font-size:clamp(.85rem,1.05cqw,1rem);margin:0 0 .5em;
+  display:flex;align-items:center;gap:.45em;
+  border-bottom:1px solid rgba(215,255,79,.18);padding-bottom:.3em;
+}
+.ref-list{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:.55em;}
+.ref-list li{color:var(--ink);font-size:clamp(.72rem,.85cqw,.85rem);line-height:1.55;}
+.ref-ai-box{
+  background:linear-gradient(135deg,#11183d,#0c1230);
+  border:1px solid rgba(155,140,255,.25);border-radius:12px;
+  padding:.8em 1em;color:var(--ink);font-size:clamp(.72rem,.85cqw,.85rem);line-height:1.6;
+}
+.ref-ai-box ul{margin:.4em 0 0;padding-left:1.2em;display:flex;flex-direction:column;gap:.4em;}
+.ai-label{
+  display:inline-block;margin-top:.3em;font-family:var(--font-mono);font-size:.65rem;
+  color:var(--moon);background:rgba(155,140,255,.12);border:1px solid rgba(155,140,255,.3);
+  padding:.15em .55em;border-radius:999px;
+}
+
+/* ===== SPLASH SCREEN ===== */
+.splash{
+  position:absolute;inset:0;z-index:50;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  background-image:
+    linear-gradient(180deg, rgba(4,6,14,.35) 0%, rgba(4,6,14,.55) 55%, rgba(3,4,10,.92) 100%),
+    var(--splash-img);
+  background-size:cover;background-position:center;
+  text-align:center;padding:clamp(18px,3cqw,40px);
+  transition:opacity .7s ease, visibility .7s ease;
+}
+.splash.hide{opacity:0;visibility:hidden;pointer-events:none;}
+.splash-top{margin-top:auto;margin-bottom:1em;}
+.splash-eyebrow{
+  font-family:var(--font-mono);letter-spacing:.18em;text-transform:uppercase;
+  font-size:clamp(.6rem,.75cqw,.75rem);color:var(--glow-soft);
+  background:rgba(8,12,24,.45);border:1px solid rgba(215,255,79,.3);
+  padding:.4em .9em;border-radius:999px;display:inline-block;
+  backdrop-filter:blur(2px);
+}
+.splash-title{
+  font-family:var(--font-display);font-weight:700;color:#fff;
+  font-size:clamp(1.3rem,3.4cqw,2.6rem);line-height:1.15;margin:.45em 0 .15em;
+  text-shadow:0 4px 30px rgba(0,0,0,.6);
+}
+.splash-sub{
+  color:#dfe3f4;font-size:clamp(.78rem,1cqw,1rem);max-width:32em;margin:0 auto 1.3em;
+  text-shadow:0 2px 14px rgba(0,0,0,.7);
+}
+.splash-meta{
+  font-family:var(--font-mono);color:rgba(255,255,255,.6);font-size:clamp(.6rem,.72cqw,.72rem);
+  margin-bottom:1.4em;
+}
+.loader-wrap{width:min(80%,360px);margin:0 auto 1.1em;}
+.loader-track{
+  width:100%;height:8px;border-radius:999px;background:rgba(255,255,255,.14);
+  overflow:hidden;border:1px solid rgba(255,255,255,.12);
+}
+.loader-fill{
+  height:100%;width:0%;border-radius:999px;
+  background:linear-gradient(90deg,var(--glow-soft),var(--glow));
+  box-shadow:0 0 10px rgba(215,255,79,.6);
+  transition:width .18s ease-out;
+}
+.loader-text{
+  font-family:var(--font-mono);font-size:clamp(.62rem,.75cqw,.75rem);
+  color:rgba(255,255,255,.75);margin-top:.5em;letter-spacing:.04em;
+}
+.start-btn{
+  background:linear-gradient(135deg,var(--glow),var(--glow-soft));
+  color:#10160a;border:none;border-radius:999px;
+  padding:.85em 2.1em;font-weight:700;font-size:clamp(.85rem,1.1cqw,1.05rem);
+  cursor:pointer;display:inline-flex;align-items:center;gap:.5em;
+  box-shadow:0 8px 28px rgba(215,255,79,.35);
+  opacity:0;transform:translateY(10px);
+  transition:opacity .5s ease, transform .5s ease, filter .15s ease;
+  margin-bottom:clamp(1.4em,4cqw,2.4em);
+}
+.start-btn.ready{opacity:1;transform:translateY(0);}
+.start-btn:hover{filter:brightness(1.08);}
+.start-btn:active{transform:translateY(1px);}
+@keyframes pulseGlow{0%,100%{box-shadow:0 8px 28px rgba(215,255,79,.35);}50%{box-shadow:0 8px 38px rgba(215,255,79,.55);}}
+.start-btn.ready{animation:pulseGlow 2.4s ease-in-out infinite;}
+
+/* keyframes */
+@keyframes blink{0%,100%{opacity:.15;}50%{opacity:1;}}
+@keyframes drift{0%{transform:translate(0,0);}50%{transform:translate(var(--dx,12px),var(--dy,-8px));}100%{transform:translate(0,0);}}
+
+@media (prefers-reduced-motion:reduce){
+  .obs-firefly,.ambient-firefly{animation:none !important;opacity:.6;}
+}
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <div class="splash" id="splash">
+    <div class="splash-top">
+      <span class="splash-eyebrow">Lab Maya &middot; Fase E</span>
+      <h1 class="splash-title">Teks Laporan Hasil Observasi<br>Kunang-kunang</h1>
+      <p class="splash-sub">Susuri tepi sungai pada malam hari, amati kelap-kelip kunang-kunang, dan susun laporan hasil observasimu sendiri.</p>
+    </div>
+    <div class="loader-wrap">
+      <div class="loader-track"><div class="loader-fill" id="loaderFill"></div></div>
+      <div class="loader-text" id="loaderText">Memuat laboratorium... 0%</div>
+    </div>
+    <button class="start-btn" id="startLabBtn" disabled>🔦 Mulai Pengamatan</button>
+  </div>
+
+  <div class="ambient-layer" id="ambientLayer"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="data:image/png;base64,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" alt="Logo Kunang-kunang">
+      <div class="brand-text">
+        <h1>Lab Maya — Teks Laporan Hasil Observasi</h1>
+        <p>Objek pengamatan: Kunang-kunang (Lampyridae) · Fase E</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="soundToggle" title="Aktif/nonaktifkan suara">🔊</button>
+      <button class="icon-btn" id="fsToggle" title="Layar penuh">⛶</button>
+      <button class="reset-btn" id="resetAll" title="Reset seluruh lab">↺ Reset</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="tujuan">🎯 Tujuan Percobaan</button>
+    <button class="tab-btn" data-tab="teori">📖 Teori</button>
+    <button class="tab-btn" data-tab="prosedur">🧭 Prosedur</button>
+    <button class="tab-btn" data-tab="simulasi">🌌 Simulasi</button>
+    <button class="tab-btn" data-tab="lkpd">📝 LKPD</button>
+    <button class="tab-btn" data-tab="refleksi">💭 Refleksi</button>
+    <button class="tab-btn" data-tab="pengembang">👤 Pengembang</button>
+    <button class="tab-btn" data-tab="referensi">📚 Referensi</button>
+  </nav>
+
+  <main class="content">
+
+    <!-- ===== TUJUAN PERCOBAAN ===== -->
+    <section id="tujuan" class="panel active">
+      <p class="eyebrow">Sebelum Memulai</p>
+      <h2 class="panel-title">Tujuan Percobaan</h2>
+      <p class="panel-sub">Melalui kegiatan pada Lab Maya ini, peserta didik diharapkan mampu mencapai tujuan pembelajaran berikut setelah melakukan pengamatan virtual terhadap kunang-kunang dan mempelajari teks laporan hasil observasi (LHO).</p>
+
+      <div class="struktur-row">
+        <div class="struktur-card" style="cursor:default">
+          <span class="num">1</span>
+          <h3>Memahami Struktur Teks LHO</h3>
+          <p>Peserta didik mampu mengidentifikasi dan menjelaskan struktur teks laporan hasil observasi (pernyataan umum, deskripsi bagian, dan deskripsi manfaat/simpulan) pada teks tentang kunang-kunang.</p>
+        </div>
+        <div class="struktur-card" style="cursor:default">
+          <span class="num">2</span>
+          <h3>Menganalisis Kaidah Kebahasaan</h3>
+          <p>Peserta didik mampu menemukan dan menganalisis ciri kebahasaan teks LHO, seperti kalimat definisi, kata kerja relasional, konjungsi, istilah ilmiah, dan kalimat kompleks.</p>
+        </div>
+        <div class="struktur-card" style="cursor:default">
+          <span class="num">3</span>
+          <h3>Melakukan Observasi Virtual</h3>
+          <p>Peserta didik mampu melakukan simulasi pengamatan terhadap objek (kunang-kunang) dengan memperhatikan variabel lingkungan seperti suhu, cahaya, kualitas air, polusi, dan vegetasi.</p>
+        </div>
+      </div>
+
+      <div class="struktur-row">
+        <div class="struktur-card" style="cursor:default">
+          <span class="num">4</span>
+          <h3>Menyusun Teks LHO</h3>
+          <p>Peserta didik mampu menyusun teks laporan hasil observasi secara sistematis berdasarkan data hasil pengamatan virtual yang telah dilakukan.</p>
+        </div>
+        <div class="struktur-card" style="cursor:default">
+          <span class="num">5</span>
+          <h3>Berpikir Kritis &amp; Reflektif</h3>
+          <p>Peserta didik mampu merefleksikan proses dan hasil belajarnya, termasuk mengaitkan pentingnya kelestarian kunang-kunang dengan kondisi lingkungan sekitar.</p>
+        </div>
+        <div class="struktur-card" style="cursor:default">
+          <span class="num">6</span>
+          <h3>Menumbuhkan Kepedulian Lingkungan</h3>
+          <p>Peserta didik menyadari keterkaitan antara kualitas ekosistem (air, cahaya, vegetasi) dengan keberadaan kunang-kunang sebagai bagian dari kepedulian terhadap lingkungan.</p>
+        </div>
+      </div>
+
+      <div class="contoh-box">
+        <span class="ic">🧭</span>
+        <div>
+          <h4>Alur Belajar</h4>
+          <p>Mulailah dari tab <b>Teori</b> untuk memahami konsep, lanjutkan ke <b>Prosedur</b> untuk mengetahui langkah kerja, praktikkan pada tab <b>Simulasi</b>, kerjakan <b>LKPD</b>, lalu tuliskan <b>Refleksi</b> pembelajaranmu.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TEORI ===== -->
+    <section id="teori" class="panel">
+      <p class="eyebrow">Materi · Catatan Lapangan</p>
+      <h2 class="panel-title">Mengenal Teks Laporan Hasil Observasi (LHO)</h2>
+      <p class="panel-sub">Teks LHO adalah teks yang menyajikan informasi tentang suatu objek (benda, tumbuhan, hewan, atau peristiwa) secara apa adanya, berdasarkan hasil pengamatan, dan disusun secara sistematis. Klik kartu struktur atau ciri kebahasaan di bawah untuk melihat contohnya pada teks tentang kunang-kunang.</p>
+
+      <div class="struktur-row">
+        <div class="struktur-card" data-info="pu">
+          <span class="num">1</span>
+          <h3>Pernyataan Umum / Klasifikasi</h3>
+          <p>Definisi dan klasifikasi umum objek yang diamati.</p>
+        </div>
+        <div class="struktur-card" data-info="db">
+          <span class="num">2</span>
+          <h3>Deskripsi Bagian</h3>
+          <p>Ciri fisik, perilaku, dan bagian objek secara rinci.</p>
+        </div>
+        <div class="struktur-card" data-info="dm">
+          <span class="num">3</span>
+          <h3>Deskripsi Manfaat / Simpulan</h3>
+          <p>Manfaat, fungsi, atau simpulan terkait objek.</p>
+        </div>
+      </div>
+
+      <p class="eyebrow" style="margin-top:.4em">Ciri Kebahasaan</p>
+      <div class="chip-group">
+        <button class="chip" data-info="def">Kalimat definisi</button>
+        <button class="chip" data-info="klas">Kata kerja relasional</button>
+        <button class="chip" data-info="konj">Konjungsi</button>
+        <button class="chip" data-info="istilah">Istilah ilmiah</button>
+        <button class="chip" data-info="kompleks">Kalimat kompleks</button>
+      </div>
+
+      <div class="contoh-box">
+        <span class="ic">💡</span>
+        <div>
+          <h4 id="contohTitle">Pilih salah satu kartu struktur atau ciri kebahasaan</h4>
+          <p id="contohText">Klik salah satu kartu struktur teks atau chip ciri kebahasaan di atas untuk melihat penjelasan dan contoh kalimatnya pada teks tentang kunang-kunang.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PROSEDUR ===== -->
+    <section id="prosedur" class="panel">
+      <p class="eyebrow">Langkah Kerja</p>
+      <h2 class="panel-title">Prosedur Menyusun Teks LHO tentang Kunang-kunang</h2>
+      <p class="panel-sub">Klik nomor langkah pada salah satu tahap untuk membaca penjelasannya.</p>
+
+      <div class="prosedur-grid">
+        <div class="prosedur-col">
+          <h3>🔦 Tahap 1 — Observasi Lapangan</h3>
+          <div class="step-list">
+            <button class="step-btn" data-step="o1"><span class="dot">1</span> Persiapan alat &amp; waktu</button>
+            <button class="step-btn" data-step="o2"><span class="dot">2</span> Pengamatan awal &amp; kondisi lingkungan</button>
+            <button class="step-btn" data-step="o3"><span class="dot">3</span> Pencatatan data kuantitatif</button>
+            <button class="step-btn" data-step="o4"><span class="dot">4</span> Dokumentasi habitat</button>
+          </div>
+        </div>
+        <div class="prosedur-col">
+          <h3>✍️ Tahap 2 — Penulisan Laporan</h3>
+          <div class="step-list">
+            <button class="step-btn" data-step="p1"><span class="dot">1</span> Klasifikasi data ke struktur teks</button>
+            <button class="step-btn" data-step="p2"><span class="dot">2</span> Menulis Pernyataan Umum</button>
+            <button class="step-btn" data-step="p3"><span class="dot">3</span> Menulis Deskripsi Bagian</button>
+            <button class="step-btn" data-step="p4"><span class="dot">4</span> Menulis Deskripsi Manfaat/Simpulan</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prosedur-detail" id="prosedurDetail">Klik salah satu nomor langkah di atas untuk melihat penjelasannya.</div>
+    </section>
+
+    <!-- ===== SIMULASI ===== -->
+    <section id="simulasi" class="panel">
+      <p class="eyebrow">Laboratorium Maya</p>
+      <h2 class="panel-title">Simulasi Pengamatan &amp; Latihan Struktur Teks</h2>
+
+      <div class="subtabs">
+        <button class="subtab-btn active" data-sub="subObs">🔦 Pengamatan Virtual</button>
+        <button class="subtab-btn" data-sub="subStruktur">📝 Latihan Struktur Teks</button>
+      </div>
+
+      <!-- ===== SUB: PENGAMATAN VIRTUAL (INTERACTIVE) ===== -->
+      <div id="subObs" class="subview active">
+        <div class="lab-layout">
+
+          <!-- LEFT: scene + log + action -->
+          <div class="lab-left">
+            <!-- Scene -->
+            <div class="obs-scene" id="obsScene">
+              <div class="moon" id="moonEl"></div>
+              <div class="sun" id="sunEl"></div>
+              <div class="river" id="riverEl"></div>
+              <div class="fog-layer" id="fogEl"></div>
+              <div class="pollution-layer" id="pollEl"></div>
+              <div class="tree-row">
+                <div class="tree" style="left:6%"></div>
+                <div class="tree" style="left:20%"></div>
+                <div class="tree" style="left:72%"></div>
+                <div class="tree" style="left:88%"></div>
+              </div>
+              <div class="grass"></div>
+              <span class="obs-hint" id="obsHint">Pilih lokasi &amp; alat, lalu mulai pengamatan</span>
+              <div class="ff-tooltip" id="ffTooltip"></div>
+              <canvas id="ffCanvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;border-radius:14px;"></canvas>
+            </div>
+
+            <!-- Live log -->
+            <div class="obs-log" id="obsLog">
+              <div class="log-line"><span class="log-time">[–]</span><span class="log-msg">Lab siap. Atur kondisi ekosistem di panel kanan, lalu klik ▶ Mulai.</span></div>
+            </div>
+
+            <!-- Actions -->
+            <div class="obs-controls">
+              <button class="btn btn-primary" id="startObs">▶ Mulai Pengamatan</button>
+              <button class="btn btn-ghost" id="catatBtn" disabled>📋 Catat Data</button>
+              <button class="btn btn-ghost" id="resetObsBtn">↺ Reset Lab</button>
+            </div>
+
+            <!-- Data result -->
+            <div class="obs-data-compact" id="obsDataWrap" style="display:none">
+              <h3>📋 Catatan Lapangan</h3>
+              <div class="obs-result" id="obsResult"></div>
+              <button class="btn btn-ghost" id="useInLkpd">➡️ Gunakan di LKPD</button>
+            </div>
+          </div>
+
+          <!-- RIGHT: control panel -->
+          <div class="ctrl-panel">
+
+            <!-- 1. Pilih Lokasi -->
+            <div class="ctrl-section">
+              <div class="ctrl-label">📍 <span>Lokasi Pengamatan</span></div>
+              <div class="tool-grid">
+                <button class="tool-btn active" data-loc="sungai" onclick="setLokasi(this)">🌿 Tepi Sungai</button>
+                <button class="tool-btn" data-loc="sawah" onclick="setLokasi(this)">🌾 Tepi Sawah</button>
+                <button class="tool-btn" data-loc="hutan" onclick="setLokasi(this)">🌲 Tepi Hutan</button>
+                <button class="tool-btn" data-loc="kota" onclick="setLokasi(this)">🏙️ Pinggir Kota</button>
+              </div>
+            </div>
+
+            <!-- 2. Pilih Alat -->
+            <div class="ctrl-section">
+              <div class="ctrl-label">🧰 <span>Pilih Alat (maks. 4)</span></div>
+              <div class="tool-grid">
+                <button class="tool-btn" data-tool="senter" onclick="toggleAlat(this)">🔦 Senter</button>
+                <button class="tool-btn" data-tool="kaca" onclick="toggleAlat(this)">🔍 Kaca Pembesar</button>
+                <button class="tool-btn" data-tool="catat" onclick="toggleAlat(this)">📓 Buku Catatan</button>
+                <button class="tool-btn" data-tool="kamera" onclick="toggleAlat(this)">📷 Kamera</button>
+                <button class="tool-btn" data-tool="stopwatch" onclick="toggleAlat(this)">⏱️ Stopwatch</button>
+                <button class="tool-btn" data-tool="termometer" onclick="toggleAlat(this)">🌡️ Termometer</button>
+              </div>
+            </div>
+
+            <!-- 3. Suhu -->
+            <div class="ctrl-section">
+              <div class="ctrl-label">🌡️ <span>Suhu Lingkungan</span></div>
+              <div class="slider-row">
+                <div class="slider-header">
+                  <span class="slider-name">Temperatur</span>
+                  <span class="slider-val" id="suhuVal">24°C</span>
+                </div>
+                <input type="range" class="eco-slider" id="suhuSlider" min="10" max="40" value="24" oninput="updateSuhu(this)">
+              </div>
+            </div>
+
+            <!-- 4. Cahaya -->
+            <div class="ctrl-section">
+              <div class="ctrl-label">💡 <span>Intensitas Cahaya</span></div>
+              <div class="slider-row">
+                <div class="slider-header">
+                  <span class="slider-name">Kegelapan malam</span>
+                  <span class="slider-val" id="cahayaVal">Gelap ●●●●</span>
+                </div>
+                <input type="range" class="eco-slider" id="cahayaSlider" min="0" max="100" value="10" oninput="updateCahaya(this)">
+              </div>
+            </div>
+
+            <!-- 5. Ekosistem -->
+            <div class="ctrl-section">
+              <div class="ctrl-label">🌍 <span>Pengendali Ekosistem</span></div>
+              <div class="slider-row">
+                <div class="slider-header">
+                  <span class="slider-name">Kualitas air</span>
+                  <span class="slider-val" id="airVal">Bersih</span>
+                </div>
+                <input type="range" class="eco-slider" id="airSlider" min="0" max="100" value="85" oninput="updateEko()">
+              </div>
+              <div class="slider-row" style="margin-top:.4em">
+                <div class="slider-header">
+                  <span class="slider-name">Polusi cahaya</span>
+                  <span class="slider-val" id="polusiVal">Rendah</span>
+                </div>
+                <input type="range" class="eco-slider" id="polusiSlider" min="0" max="100" value="10" oninput="updateEko()">
+              </div>
+              <div class="slider-row" style="margin-top:.4em">
+                <div class="slider-header">
+                  <span class="slider-name">Kepadatan vegetasi</span>
+                  <span class="slider-val" id="vegetasiVal">Lebat</span>
+                </div>
+                <input type="range" class="eco-slider" id="vegetasiSlider" min="0" max="100" value="75" oninput="updateEko()">
+              </div>
+            </div>
+
+            <!-- Eco status -->
+            <div>
+              <div class="ctrl-label">📊 <span>Status Ekosistem</span></div>
+              <div class="eco-indicators" id="ecoIndicators">
+                <span class="eco-badge ok" id="eco-air">💧 Air OK</span>
+                <span class="eco-badge ok" id="eco-polusi">💡 Gelap OK</span>
+                <span class="eco-badge ok" id="eco-veg">🌿 Vegetasi OK</span>
+                <span class="eco-badge ok" id="eco-suhu">🌡️ Suhu OK</span>
+              </div>
+            </div>
+
+          </div><!-- /ctrl-panel -->
+        </div><!-- /lab-layout -->
+      </div><!-- /subObs -->
+
+      <!-- ===== SUB: LATIHAN STRUKTUR TEKS ===== -->
+      <div id="subStruktur" class="subview">
+        <div class="struktur-intro">
+          <p>Klik salah satu kalimat, lalu klik kolom struktur yang sesuai untuk menempatkannya.</p>
+          <span class="skor" id="skorStruktur">Skor: 0/6</span>
+        </div>
+        <div class="zones">
+          <div class="zone" data-cat="pu">
+            <div class="zone-head">1. Pernyataan Umum</div>
+            <div class="zone-body"></div>
+          </div>
+          <div class="zone" data-cat="db">
+            <div class="zone-head">2. Deskripsi Bagian</div>
+            <div class="zone-body"></div>
+          </div>
+          <div class="zone" data-cat="dm">
+            <div class="zone-head">3. Deskripsi Manfaat</div>
+            <div class="zone-body"></div>
+          </div>
+        </div>
+        <div class="card-pool" id="cardPool"></div>
+        <div style="display:flex;align-items:center;gap:.6em;margin-top:.5em;">
+          <button class="btn btn-ghost" id="shuffleStruktur">🔁 Acak Ulang Latihan</button>
+        </div>
+        <div class="struktur-sukses" id="strukturSukses">🎉 Hebat! Kamu berhasil mengelompokkan seluruh kalimat sesuai struktur teks LHO.</div>
+      </div>
+    </section>
+
+    <!-- ===== LKPD ===== -->
+    <section id="lkpd" class="panel">
+      <div class="lkpd-head">
+        <div>
+          <p class="eyebrow">Lembar Kerja Peserta Didik</p>
+          <h2 class="panel-title" style="margin-bottom:.2em">LKPD — Teks LHO Kunang-kunang</h2>
+        </div>
+        <div class="identitas">
+          <label>Nama <input type="text" class="lkpd-input" id="lkpd-nama" placeholder="Nama siswa"></label>
+          <label>Kelas <input type="text" class="lkpd-input" id="lkpd-kelas" placeholder="Kelas / No. absen"></label>
+        </div>
+      </div>
+      <div class="lkpd-petunjuk">📌 Petunjuk: Kerjakan seluruh pertanyaan berdasarkan materi pada tab <b>Teori</b> dan hasil kegiatan pada tab <b>Simulasi</b>.</div>
+
+      <div class="lkpd-grid">
+        <div class="lkpd-item">
+          <label><span>1.</span>Tuliskan hasil pengamatan virtual kunang-kunang (jumlah, waktu aktif, pola kedipan).</label>
+          <textarea class="lkpd-input" id="lkpd-q1" placeholder="Tulis jawabanmu di sini, atau klik 'Gunakan data ini di LKPD' pada tab Simulasi."></textarea>
+        </div>
+        <div class="lkpd-item">
+          <label><span>2.</span>Jelaskan tiga bagian struktur teks LHO beserta cirinya masing-masing.</label>
+          <textarea class="lkpd-input" id="lkpd-q2" placeholder="Tulis jawabanmu di sini..."></textarea>
+        </div>
+        <div class="lkpd-item">
+          <label><span>3.</span>Buatlah satu kalimat definisi tentang kunang-kunang sesuai kaidah kebahasaan teks LHO.</label>
+          <textarea class="lkpd-input" id="lkpd-q3" placeholder="Tulis jawabanmu di sini..."></textarea>
+        </div>
+        <div class="lkpd-item">
+          <label><span>4.</span>Susunlah teks laporan hasil observasi singkat (3 paragraf) tentang kunang-kunang.</label>
+          <textarea class="lkpd-input" id="lkpd-q4" placeholder="Tulis jawabanmu di sini..."></textarea>
+        </div>
+      </div>
+
+      <div class="lkpd-actions" style="margin-top:.8em;">
+        <button class="btn btn-primary" id="printLkpd">🖨️ Cetak LKPD</button>
+        <button class="btn btn-ghost" id="resetLkpd">♻️ Reset LKPD</button>
+      </div>
+    </section>
+
+    <!-- ===== REFLEKSI ===== -->
+    <section id="refleksi" class="panel">
+      <p class="eyebrow">Jurnal Refleksi Belajar</p>
+      <h2 class="panel-title">Refleksi Pembelajaran — Teks LHO Kunang-kunang</h2>
+      <p class="panel-sub">Isi pertanyaan refleksi berikut secara jujur setelah kamu menyelesaikan seluruh kegiatan. Refleksi membantu kamu memahami proses belajarmu sendiri.</p>
+
+      <div class="lkpd-petunjuk">🌟 <b>Petunjuk:</b> Jawab setiap pertanyaan dengan kalimatmu sendiri. Tidak ada jawaban benar atau salah — yang penting jujur dan bermakna.</div>
+
+      <div class="lkpd-grid" style="margin-bottom:.8em">
+        <div class="lkpd-item">
+          <label><span>1.</span>Apa hal <b>paling menarik</b> yang kamu pelajari tentang kunang-kunang atau teks LHO hari ini? Mengapa hal itu menarik bagimu?</label>
+          <textarea class="lkpd-input rfx-input" id="rfx-q1" rows="3" placeholder="Tulis jawabanmu di sini..."></textarea>
+        </div>
+        <div class="lkpd-item">
+          <label><span>2.</span>Bagian mana yang menurut kamu <b>paling sulit</b> dipahami? Apa yang sudah kamu coba lakukan untuk mengatasinya?</label>
+          <textarea class="lkpd-input rfx-input" id="rfx-q2" rows="3" placeholder="Tulis jawabanmu di sini..."></textarea>
+        </div>
+        <div class="lkpd-item">
+          <label><span>3.</span>Setelah melakukan simulasi pengamatan virtual, apa <b>perbedaan</b> yang kamu rasakan dibanding hanya membaca materi biasa?</label>
+          <textarea class="lkpd-input rfx-input" id="rfx-q3" rows="3" placeholder="Tulis jawabanmu di sini..."></textarea>
+        </div>
+        <div class="lkpd-item">
+          <label><span>4.</span>Sebutkan <b>satu hal baru</b> yang ingin kamu eksplorasi lebih lanjut tentang kunang-kunang atau laporan observasi. Mengapa?</label>
+          <textarea class="lkpd-input rfx-input" id="rfx-q4" rows="3" placeholder="Tulis jawabanmu di sini..."></textarea>
+        </div>
+        <div class="lkpd-item">
+          <label><span>5.</span>Bagaimana <b>perasaanmu</b> selama menggunakan lab maya ini? Apa yang ingin kamu sampaikan kepada gurumu tentang media ini?</label>
+          <textarea class="lkpd-input rfx-input" id="rfx-q5" rows="3" placeholder="Tulis jawabanmu di sini..."></textarea>
+        </div>
+        <div class="lkpd-item">
+          <label><span>6.</span>Nilai berapa (1–10) yang kamu berikan untuk <b>pemahamanmu</b> tentang teks LHO setelah kegiatan ini? Jelaskan alasannya.</label>
+          <textarea class="lkpd-input rfx-input" id="rfx-q6" rows="3" placeholder="Contoh: Saya memberi nilai 8 karena sudah paham struktur teks, namun masih perlu latihan menulis kalimat kompleks."></textarea>
+        </div>
+      </div>
+
+      <div class="contoh-box" id="rfxFeedback" style="display:none;margin-bottom:.8em">
+        <span class="ic">✨</span>
+        <div>
+          <h4>Terima kasih atas refleksimu!</h4>
+          <p id="rfxFeedbackText"></p>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:.5em;flex-wrap:wrap">
+        <button class="btn btn-primary" id="submitRfx">✔ Simpan Refleksi</button>
+        <button class="btn btn-ghost" id="resetRfx">↺ Reset Refleksi</button>
+      </div>
+    </section>
+
+    <!-- ===== PENGEMBANG ===== -->
+    <section id="pengembang" class="panel">
+      <p class="eyebrow">Tentang Media</p>
+      <h2 class="panel-title" style="margin-bottom:.6em">Profil Pengembang</h2>
+      <div class="dev-wrap">
+        <div class="dev-avatar"><img src="data:image/jpeg;base64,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" alt="Foto profil Ai Umay Nurjanah, S.Pd., M.M.Pd."></div>
+        <div class="dev-info">
+          <h2>Ai Umay Nurjanah, S.Pd., M.M.Pd.</h2>
+          <p class="role">Pengembang Lab Maya — Teks Laporan Hasil Observasi</p>
+          <dl class="dev-meta">
+            <dt>Unit Kerja</dt><dd>SMAN 1 Sukaraja Kab. Sukabumi</dd>
+            <dt>Mata Pelajaran</dt><dd>Bahasa Indonesia</dd>
+            <dt>Surel</dt><dd>ainurjanah39@guru.sma.belajar.id</dd>
+            <dt>Tahun Pembuatan</dt><dd>2026</dd>
+          </dl>
+          <div class="dev-note">Media ini dikembangkan sebagai laboratorium maya interaktif untuk membantu peserta didik memahami struktur dan kaidah kebahasaan teks laporan hasil observasi melalui simulasi pengamatan kunang-kunang secara kontekstual dan menyenangkan.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== REFERENSI ===== -->
+    <section id="referensi" class="panel">
+      <p class="eyebrow">Daftar Pustaka &amp; Atribusi</p>
+      <h2 class="panel-title" style="margin-bottom:.15em">REFERENSI</h2>
+      <p class="panel-sub">Seluruh sumber materi, aset visual, dan aset audio yang digunakan dalam pengembangan media Lab Maya ini dicantumkan secara jujur dan transparan sebagai berikut.</p>
+
+      <div class="ref-section">
+        <h3 class="ref-section-title">📖 Sumber Materi</h3>
+        <ol class="ref-list">
+          <li>Aulia, Fadillah Tri, dkk. 2023. <i>Bahasa Indonesia Edisi Revisi SMA/MA/SMK/MAK Kelas X</i>. Jakarta: Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi.</li>
+        </ol>
+      </div>
+
+      <div class="ref-section">
+        <h3 class="ref-section-title">🎨 Sumber Aset Visual</h3>
+        <ol class="ref-list">
+          <li>ChatGPT. 2026. Thumbnail Lab Maya. https://chat.openai.com</li>
+          <li>Google. 2026. Gambar Latar Splash Screen "Lab Maya Kunang-Kunang". https://gemini.ai</li>
+          <li>iForge. 2026. Logo Lab Maya Kunang-kunang. Dibuat menggunakan aplikasi pembuat logo iForge, hak cipta hasil kustomisasi milik pengembang.</li>
+        </ol>
+      </div>
+
+      <div class="ref-section">
+        <h3 class="ref-section-title">🤖 Keterangan Kecerdasan Artifisial</h3>
+        <div class="ref-ai-box">
+          Sebagian besar komponen teknis dan konten pendukung pada media ini dikembangkan dengan bantuan kecerdasan artifisial <b>Claude (Anthropic)</b> https://claude.ai, meliputi:
+          <ul>
+            <li>Penyusunan kode HTML, CSS, dan JavaScript untuk seluruh tampilan dan interaktivitas media (tab Teori, Prosedur, Simulasi, LKPD, Refleksi, dan Pengembang).</li>
+            <li>Perancangan animasi visual (pergerakan &amp; kedipan kunang-kunang, perubahan siang/malam, kabut, dan indikator ekosistem).</li>
+            <li>Pembuatan efek suara interaktif secara sintetis menggunakan Web Audio API (bukan berupa file audio dari sumber eksternal).</li>
+            <li>Penyusunan sebagian redaksi teks pada bagian Teori, Prosedur, contoh kalimat, dan pertanyaan LKPD/Refleksi.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* ===================== SOUND ENGINE ===================== */
+const soundState = { on:true, ctx:null };
+function actx(){ if(!soundState.ctx){ soundState.ctx = new (window.AudioContext||window.webkitAudioContext)(); } return soundState.ctx; }
+function tone(freq,dur=0.15,type='sine',vol=0.07,delay=0){
+  if(!soundState.on) return;
+  const ac = actx();
+  const t0 = ac.currentTime + delay;
+  const osc = ac.createOscillator();
+  const gain = ac.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(freq,t0);
+  gain.gain.setValueAtTime(0,t0);
+  gain.gain.linearRampToValueAtTime(vol,t0+0.012);
+  gain.gain.exponentialRampToValueAtTime(0.001,t0+dur);
+  osc.connect(gain).connect(ac.destination);
+  osc.start(t0); osc.stop(t0+dur+0.03);
+}
+function sfx(name){
+  if(!soundState.on) return;
+  switch(name){
+    case 'click': tone(520,0.08,'square',0.05); break;
+    case 'tab': tone(660,0.09,'sine',0.06); break;
+    case 'correct': tone(660,0.12,'sine',0.07); tone(880,0.16,'sine',0.07,0.1); break;
+    case 'wrong': tone(180,0.25,'sawtooth',0.06); break;
+    case 'start': tone(440,0.15,'sine',0.06); tone(660,0.18,'sine',0.05,0.12); break;
+    case 'stop': tone(300,0.15,'sine',0.05); break;
+    case 'data': tone(740,0.1,'triangle',0.06); tone(990,0.12,'triangle',0.06,0.08); break;
+    case 'reset': tone(500,0.1,'sine',0.05); tone(350,0.12,'sine',0.05,0.1); tone(250,0.15,'sine',0.05,0.2); break;
+    case 'success': tone(523,0.12,'sine',0.07); tone(659,0.12,'sine',0.07,0.12); tone(784,0.18,'sine',0.07,0.24); break;
+  }
+}
+document.getElementById('soundToggle').addEventListener('click', (e)=>{
+  soundState.on = !soundState.on;
+  e.currentTarget.textContent = soundState.on ? '🔊' : '🔇';
+  if(soundState.on) sfx('click');
+});
+document.getElementById('fsToggle').addEventListener('click', ()=>{
+  sfx('click');
+  if(!document.fullscreenElement){ document.documentElement.requestFullscreen?.(); }
+  else { document.exitFullscreen?.(); }
+});
+
+/* ===================== SPLASH SCREEN: loading + start ===================== */
+(function(){
+  const fill = document.getElementById('loaderFill');
+  const text = document.getElementById('loaderText');
+  const startBtn = document.getElementById('startLabBtn');
+  const splash = document.getElementById('splash');
+  let pct = 0;
+  const steps = [
+    'Menyiapkan lokasi pengamatan...',
+    'Menata pepohonan & semak...',
+    'Mengundang kunang-kunang...',
+    'Menyusun materi & LKPD...',
+    'Laboratorium siap!'
+  ];
+  function tick(){
+    pct += 4 + Math.random()*9;
+    if(pct >= 100){ pct = 100; }
+    fill.style.width = pct + '%';
+    const stepIdx = Math.min(steps.length-1, Math.floor((pct/100) * steps.length));
+    text.textContent = steps[stepIdx] + ' ' + Math.floor(pct) + '%';
+    if(pct < 100){
+      setTimeout(tick, 140 + Math.random()*180);
+    } else {
+      startBtn.disabled = false;
+      startBtn.classList.add('ready');
+    }
+  }
+  setTimeout(tick, 300);
+
+  function nightAmbience(){
+    if(!soundState.on) return;
+    const ac = actx();
+    for(let i=0;i<6;i++){
+      const delay = i*0.18 + Math.random()*0.1;
+      tone(3600+Math.random()*900, 0.045, 'sine', 0.025, delay);
+      tone(3200+Math.random()*700, 0.035, 'sine', 0.018, delay+0.06);
+    }
+    tone(110, 1.4, 'sine', 0.035, 0);
+    tone(165, 1.6, 'sine', 0.025, 0.05);
+  }
+
+  startBtn.addEventListener('click', ()=>{
+    if(startBtn.disabled) return;
+    actx();
+    nightAmbience();
+    sfx('success');
+    splash.classList.add('hide');
+    setTimeout(()=>{ splash.style.display='none'; }, 750);
+  });
+})();
+
+/* ===================== AMBIENT FIREFLIES ===================== */
+const ambientLayer = document.getElementById('ambientLayer');
+for(let i=0;i<12;i++){
+  const d = document.createElement('div');
+  d.className='ambient-firefly';
+  d.style.top = (Math.random()*100)+'%';
+  d.style.left = (Math.random()*100)+'%';
+  d.style.animationDuration = (4+Math.random()*4)+'s, '+(6+Math.random()*6)+'s';
+  d.style.animationDelay = (Math.random()*5)+'s, '+(Math.random()*5)+'s';
+  d.style.setProperty('--dx',(Math.random()*60-30)+'px');
+  d.style.setProperty('--dy',(Math.random()*40-20)+'px');
+  ambientLayer.appendChild(d);
+}
+
+/* ===================== TABS ===================== */
+const tabButtons = document.querySelectorAll('.tab-btn');
+const panels = document.querySelectorAll('.panel');
+function switchTab(name){
+  tabButtons.forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
+  panels.forEach(p=>p.classList.toggle('active', p.id===name));
+}
+tabButtons.forEach(b=>b.addEventListener('click', ()=>{
+  sfx('tab');
+  switchTab(b.dataset.tab);
+  if(b.dataset.tab==='simulasi'){
+    playNightAmbience();
+    if(window._refreshFireflyScene) window._refreshFireflyScene();
+  }
+}));
+
+/* Subtle night ambience — one-shot soft cricket/frog texture */
+function playNightAmbience(){
+  if(!soundState.on) return;
+  try{
+    const ac = actx();
+    const t = ac.currentTime;
+    // Soft bass hum (pond frogs)
+    [100,130,155].forEach((f,i)=>{
+      tone(f, 1.2, 'sine', 0.018, i*0.22);
+    });
+    // High-pitched cricket shimmer
+    for(let i=0;i<6;i++){
+      tone(4200+Math.random()*800, 0.04, 'sine', 0.012, 0.05+i*0.12+Math.random()*0.08);
+    }
+  }catch(e){}
+}
+
+/* ===================== TEORI ===================== */
+const teoriData = {
+  pu:{title:'Pernyataan Umum / Klasifikasi', text:'Bagian pembuka berisi definisi dan klasifikasi umum objek. Contoh: "Kunang-kunang adalah serangga kecil dari famili Lampyridae yang mampu menghasilkan cahaya melalui proses bioluminesensi."'},
+  db:{title:'Deskripsi Bagian', text:'Memaparkan ciri fisik, perilaku, dan bagian objek secara rinci. Contoh: "Tubuh kunang-kunang dewasa berukuran sekitar 1–2,5 cm dengan bagian perut yang mengandung organ penghasil cahaya."'},
+  dm:{title:'Deskripsi Manfaat / Simpulan', text:'Menjelaskan manfaat, fungsi, atau simpulan terkait objek. Contoh: "Keberadaan kunang-kunang dapat menjadi indikator bahwa lingkungan tersebut masih bersih dan minim polusi."'},
+  def:{title:'Kalimat Definisi', text:'Kalimat yang menjelaskan makna suatu istilah, biasanya memuat kata "adalah" atau "merupakan". Contoh: "Kunang-kunang adalah serangga kecil dari famili Lampyridae."'},
+  klas:{title:'Kata Kerja Relasional', text:'Kata kerja yang menghubungkan subjek dengan keterangannya, seperti "adalah", "merupakan", "termasuk". Contoh: "Kunang-kunang termasuk dalam ordo Coleoptera."'},
+  konj:{title:'Konjungsi', text:'Kata penghubung antarkalimat atau antarbagian, seperti "selain itu", "oleh karena itu". Contoh: "Oleh karena itu, kelestarian kunang-kunang perlu dijaga."'},
+  istilah:{title:'Istilah Ilmiah', text:'Penggunaan istilah khusus bidang ilmu, seperti "bioluminesensi", "Lampyridae", "fotosit". Contoh: "Cahaya dihasilkan melalui reaksi kimia di organ fotosit."'},
+  kompleks:{title:'Kalimat Kompleks', text:'Kalimat yang memuat lebih dari satu peristiwa/keadaan, dihubungkan oleh konjungsi. Contoh: "Kunang-kunang jantan terbang sambil mengeluarkan kedipan cahaya untuk menarik perhatian betina."'}
+};
+document.querySelectorAll('[data-info]').forEach(el=>{
+  el.addEventListener('click', ()=>{
+    sfx('click');
+    const d = teoriData[el.dataset.info];
+    document.getElementById('contohTitle').textContent = d.title;
+    document.getElementById('contohText').textContent = d.text;
+    document.querySelectorAll('[data-info]').forEach(x=>x.classList.remove('active-info'));
+    el.classList.add('active-info');
+  });
+});
+
+/* ===================== PROSEDUR ===================== */
+const prosedurData = {
+  o1:'Persiapan: tentukan lokasi (rerumputan/semak dekat sumber air, minim cahaya buatan) dan waktu pengamatan (pukul 18.30–20.00). Siapkan senter bercahaya merah, alat tulis, stopwatch, dan kamera.',
+  o2:'Pengamatan awal: amati waktu pertama kunang-kunang muncul, serta kondisi lingkungan seperti suhu udara, kelembapan, dan intensitas cahaya bulan.',
+  o3:'Pencatatan data: hitung jumlah kunang-kunang yang teramati, catat pola kedipan (warna, kecepatan, interval), serta perilaku terbangnya.',
+  o4:'Dokumentasi: ambil foto/video tanpa lampu kilat, lalu catat karakteristik habitat seperti jenis vegetasi, jarak ke sumber air, dan ketinggian tempat.',
+  p1:'Klasifikasikan seluruh data hasil observasi ke dalam tiga bagian struktur teks LHO: pernyataan umum, deskripsi bagian, dan deskripsi manfaat.',
+  p2:'Tulis bagian Pernyataan Umum berisi definisi dan klasifikasi umum kunang-kunang, misalnya famili dan ciri khasnya sebagai serangga bercahaya.',
+  p3:'Tulis bagian Deskripsi Bagian berdasarkan data lapangan: ciri fisik, pola kedipan, perilaku, dan habitat kunang-kunang.',
+  p4:'Tulis bagian Deskripsi Manfaat/Simpulan yang mengaitkan keberadaan kunang-kunang dengan fungsi ekologis dan ajakan pelestarian lingkungan.'
+};
+document.querySelectorAll('.step-btn').forEach(el=>{
+  el.addEventListener('click', ()=>{
+    sfx('click');
+    document.querySelectorAll('.step-btn').forEach(x=>x.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('prosedurDetail').textContent = prosedurData[el.dataset.step];
+  });
+});
+
+/* ===================== SIMULASI: subtabs ===================== */
+document.querySelectorAll('.subtab-btn').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    sfx('click');
+    document.querySelectorAll('.subtab-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.querySelectorAll('.subview').forEach(v=>v.classList.remove('active'));
+    document.getElementById(b.dataset.sub).classList.add('active');
+  });
+});
+
+/* ===================== SIMULASI: INTERACTIVE LAB ENGINE ===================== */
+(function(){
+  const sceneEl   = document.getElementById('obsScene');
+  const moonEl    = document.getElementById('moonEl');
+  const sunEl     = document.getElementById('sunEl');
+  const riverEl   = document.getElementById('riverEl');
+  const fogEl     = document.getElementById('fogEl');
+  const pollEl    = document.getElementById('pollEl');
+  const hintEl    = document.getElementById('obsHint');
+  const logEl     = document.getElementById('obsLog');
+  const startBtn  = document.getElementById('startObs');
+  const catatBtn  = document.getElementById('catatBtn');
+  const resetObsBtn = document.getElementById('resetObsBtn');
+  const tooltip   = document.getElementById('ffTooltip');
+  const canvas    = document.getElementById('ffCanvas');
+  const ctx       = canvas.getContext('2d');
+
+  /* ---- Lab state ---- */
+  const state = {
+    lokasi: 'sungai',
+    alat: new Set(),
+    suhu: 24,
+    cahaya: 10,
+    air: 85,
+    polusi: 10,
+    vegetasi: 75,
+    running: false,
+    obsInterval: null,
+    logCount: 0,
+  };
+
+  const lokasiConfig = {
+    sungai: { hint:'Tepi Sungai Citatih · pukul 18.30', hasRiver:true,  basePop:14, polusiBonus:0 },
+    sawah:  { hint:'Tepi Sawah · pukul 19.00',          hasRiver:false, basePop:11, polusiBonus:-1 },
+    hutan:  { hint:'Tepi Hutan Bambu · pukul 18.45',    hasRiver:false, basePop:18, polusiBonus:2  },
+    kota:   { hint:'Pinggir Kota · pukul 19.15',        hasRiver:false, basePop:4,  polusiBonus:-4 },
+  };
+
+  /* =========================================================
+     CANVAS FIREFLY FLIGHT ENGINE
+     Setiap kunang-kunang punya:
+       - posisi (x,y) dalam koordinat canvas
+       - kecepatan (vx,vy)
+       - arah target (steers smoothly toward it)
+       - siklus blink (phase, period, glowing flag)
+       - ukuran & warna
+     Loop rAF menggerakkan & menggambar semua kunang-kunang.
+  ========================================================= */
+  let fireflies = [];
+  let animId = null;
+  let canvasW = 1, canvasH = 1;
+
+  function resizeCanvas(){
+    const rect = sceneEl.getBoundingClientRect();
+    canvas.width  = rect.width  || sceneEl.offsetWidth  || 600;
+    canvas.height = rect.height || sceneEl.offsetHeight || 230;
+    canvasW = canvas.width;
+    canvasH = canvas.height;
+  }
+
+  /* Kondisi ekosistem dianggap ideal (semua badge hijau) jika:
+     air bersih, polusi cahaya rendah (gelap ideal), vegetasi lebat, suhu ideal */
+  function isEcoIdeal(){
+    return state.air >= 70 &&
+           state.polusi <= 30 &&
+           state.vegetasi >= 60 &&
+           state.suhu >= 20 && state.suhu <= 30;
+  }
+
+  function calcFireflyCount(){
+    const cfg = lokasiConfig[state.lokasi];
+    let base = cfg.basePop;
+    const suhuFactor   = Math.max(0, 1 - Math.abs(state.suhu - 25) / 12);
+    const cahayaFactor = state.cahaya / 100;
+    const airFactor    = state.air / 100;
+    const polusiPenalty = state.polusi / 100;
+    const vegFactor    = (50 + state.vegetasi * 0.5) / 100;
+    let count = Math.round(
+      base * suhuFactor * cahayaFactor * airFactor *
+      (1 - polusiPenalty * 0.82) * vegFactor + cfg.polusiBonus
+    );
+    /* Bonus populasi besar saat seluruh status ekosistem ideal (hijau) */
+    if(isEcoIdeal()){
+      count = Math.round(count * 1.8) + 8;
+    }
+    return Math.max(0, Math.min(40, count));
+  }
+
+  function fireflyBaseColor(){
+    if(state.polusi > 70) return { r:212, g:196, b:74 };
+    if(state.polusi > 40) return { r:201, g:224, b:80 };
+    return { r:215, g:255, b:79 };
+  }
+
+  /* Speed scale from temperature: 22-28°C is optimal */
+  function speedScale(){
+    const s = Math.max(0.35, 1 - Math.abs(state.suhu - 25) / 13);
+    return s;
+  }
+
+  /* Blink period — inversely correlated with temp (within range) */
+  function blinkPeriod(){
+    const base = 2200 + Math.random() * 2800; // ms
+    const sf = speedScale();
+    return base / Math.max(0.4, sf);
+  }
+
+  function createFirefly(){
+    const sp = speedScale();
+    const baseSpd = (0.25 + Math.random() * 0.55) * sp;
+    const angle = Math.random() * Math.PI * 2;
+    /* restrict spawn to sky area (top 80% of canvas) */
+    const spawnY = (0.12 + Math.random() * 0.62) * canvasH;
+    const spawnX = (0.04 + Math.random() * 0.92) * canvasW;
+    const period = blinkPeriod();
+    const c = fireflyBaseColor();
+    const brightness = 0.75 + Math.random() * 0.5;
+    return {
+      x: spawnX,
+      y: spawnY,
+      vx: Math.cos(angle) * baseSpd,
+      vy: Math.sin(angle) * baseSpd * 0.6,
+      speed: baseSpd,
+      /* steering: random target direction changes */
+      targetAngle: angle,
+      angleTurnRate: (0.01 + Math.random() * 0.025),
+      nextTurnAt: performance.now() + 800 + Math.random() * 3000,
+      /* blink */
+      blinkPhase: Math.random() * period,
+      blinkPeriod: period,
+      glowIntensity: 0,
+      isGlowing: false,
+      /* visual */
+      size: (state.alat.has('kaca') ? 5.5 : 3.5) + Math.random() * 2,
+      color: { r:c.r, g:c.g, b:c.b },
+      brightness,
+      /* hover detection */
+      hovered: false,
+    };
+  }
+
+  function rebuildFireflies(){
+    const n = calcFireflyCount();
+    resizeCanvas();
+    if(fireflies.length > n){
+      /* ekosistem memburuk: kurangi populasi secara halus, sisa tetap terbang */
+      fireflies.length = n;
+    } else if(fireflies.length < n){
+      /* ekosistem membaik: tambah kunang-kunang baru tanpa mengganggu yang sudah ada */
+      const toAdd = n - fireflies.length;
+      for(let i = 0; i < toAdd; i++) fireflies.push(createFirefly());
+    }
+    /* sinkronkan warna cahaya (terkait polusi) ke seluruh populasi yang sedang terbang */
+    const c = fireflyBaseColor();
+    for(const ff of fireflies) ff.color = { r:c.r, g:c.g, b:c.b };
+  }
+
+  const TWO_PI = Math.PI * 2;
+
+  function tickFireflies(now, dt){
+    const sp = speedScale();
+    const maxSpd = 1.2 * sp;
+    const polusiAlpha = state.polusi / 100; // reduces glow when polluted
+
+    for(const ff of fireflies){
+      /* --- steering: smoothly turn toward target direction --- */
+      if(now >= ff.nextTurnAt){
+        ff.targetAngle = Math.random() * TWO_PI;
+        ff.nextTurnAt = now + 1000 + Math.random() * 3500;
+      }
+      let curAngle = Math.atan2(ff.vy, ff.vx);
+      let diff = ff.targetAngle - curAngle;
+      /* wrap diff to [-PI, PI] */
+      while(diff > Math.PI)  diff -= TWO_PI;
+      while(diff < -Math.PI) diff += TWO_PI;
+      const turn = Math.sign(diff) * Math.min(Math.abs(diff), ff.angleTurnRate * dt);
+      curAngle += turn;
+
+      const spd = Math.min(maxSpd, ff.speed * sp + Math.random() * 0.05);
+      ff.vx = Math.cos(curAngle) * spd;
+      ff.vy = Math.sin(curAngle) * spd * 0.55; /* vertical movement dampened */
+
+      /* --- position update --- */
+      ff.x += ff.vx * dt;
+      ff.y += ff.vy * dt;
+
+      /* --- boundary bounce (soft) --- */
+      const marginX = canvasW * 0.04, marginY = canvasH * 0.05;
+      const maxY = canvasH * 0.82; /* don't fly into ground */
+      if(ff.x < marginX)  { ff.x = marginX;  ff.vx =  Math.abs(ff.vx); ff.targetAngle = Math.random() * Math.PI - Math.PI/2; }
+      if(ff.x > canvasW - marginX){ ff.x = canvasW - marginX; ff.vx = -Math.abs(ff.vx); ff.targetAngle = Math.PI + Math.random() * Math.PI - Math.PI/2; }
+      if(ff.y < marginY)  { ff.y = marginY;  ff.vy =  Math.abs(ff.vy); }
+      if(ff.y > maxY)     { ff.y = maxY;     ff.vy = -Math.abs(ff.vy); }
+
+      /* --- blink cycle --- */
+      ff.blinkPhase += dt;
+      if(ff.blinkPhase >= ff.blinkPeriod) ff.blinkPhase -= ff.blinkPeriod;
+      /* glow shape: rise quickly at 30%, peak at 50%, fade at 75%, dark rest */
+      const t = ff.blinkPhase / ff.blinkPeriod;
+      let glow = 0;
+      if(t >= 0.28 && t < 0.78){
+        const u = (t - 0.28) / 0.50;
+        glow = Math.sin(u * Math.PI); /* 0→1→0 */
+      }
+      /* polusi reduces glow brightness */
+      ff.glowIntensity = glow * (1 - polusiAlpha * 0.7) * ff.brightness;
+    }
+  }
+
+  function drawFireflies(){
+    ctx.clearRect(0, 0, canvasW, canvasH);
+
+    /* if daytime: barely visible */
+    const isDark = state.cahaya > 50;
+    if(!isDark){
+      /* faint dots, no glow */
+      for(const ff of fireflies){
+        ctx.beginPath();
+        ctx.arc(ff.x, ff.y, ff.size * 0.4, 0, TWO_PI);
+        ctx.fillStyle = 'rgba(200,230,100,0.06)';
+        ctx.fill();
+      }
+      return;
+    }
+
+    for(const ff of fireflies){
+      const gi = ff.glowIntensity;
+      if(gi < 0.02) {
+        /* Dark phase: tiny invisible dot */
+        continue;
+      }
+      const {r,g,b} = ff.color;
+      const alpha = gi;
+      const glowR = ff.size * (1 + gi * 3.5);
+
+      /* outer glow */
+      const grad = ctx.createRadialGradient(ff.x, ff.y, 0, ff.x, ff.y, glowR * 2.8);
+      grad.addColorStop(0,   `rgba(${r},${g},${b},${(alpha * 0.55).toFixed(3)})`);
+      grad.addColorStop(0.35,`rgba(${r},${g},${b},${(alpha * 0.28).toFixed(3)})`);
+      grad.addColorStop(1,   `rgba(${r},${g},${b},0)`);
+      ctx.beginPath();
+      ctx.arc(ff.x, ff.y, glowR * 2.8, 0, TWO_PI);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      /* core bright dot */
+      const core = ctx.createRadialGradient(ff.x, ff.y, 0, ff.x, ff.y, ff.size * (0.8 + gi * 1.2));
+      core.addColorStop(0,   `rgba(255,255,240,${(alpha * 0.95).toFixed(3)})`);
+      core.addColorStop(0.5, `rgba(${r},${g},${b},${(alpha * 0.85).toFixed(3)})`);
+      core.addColorStop(1,   `rgba(${r},${g},${b},0)`);
+      ctx.beginPath();
+      ctx.arc(ff.x, ff.y, ff.size * (0.8 + gi * 1.2), 0, TWO_PI);
+      ctx.fillStyle = core;
+      ctx.fill();
+    }
+  }
+
+  let lastTime = 0;
+  function loop(now){
+    const dt = Math.min(now - lastTime, 50); /* cap dt to 50ms */
+    lastTime = now;
+    tickFireflies(now, dt);
+    drawFireflies();
+    animId = requestAnimationFrame(loop);
+  }
+
+  function startLoop(){
+    if(animId) cancelAnimationFrame(animId);
+    lastTime = performance.now();
+    animId = requestAnimationFrame(loop);
+  }
+  function stopLoop(){
+    if(animId){ cancelAnimationFrame(animId); animId = null; }
+    ctx.clearRect(0,0,canvasW,canvasH);
+  }
+
+  /* Hover detection on canvas */
+  canvas.style.pointerEvents = 'auto';
+  canvas.addEventListener('mousemove', e=>{
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (canvasW / rect.width);
+    const my = (e.clientY - rect.top)  * (canvasH / rect.height);
+    let hit = null;
+    for(const ff of fireflies){
+      const dx = ff.x - mx, dy = ff.y - my;
+      if(dx*dx + dy*dy < (ff.size * 5) ** 2){ hit = ff; break; }
+    }
+    if(hit && hit.glowIntensity > 0.05){
+      const facts = [
+        'Jantan mencari pasangan','Betina menunggu di daun',
+        'Bioluminesensi aktif','Interval kedipan ±2 detik',
+        'Pola sinkron kelompok','Mencari mangsa kecil',
+        'Fase dewasa imago','Menggunakan luciferin',
+        'Cahaya dingin (cold light)','Hidup 2–4 minggu',
+      ];
+      tooltip.textContent = facts[Math.floor(Math.random() * facts.length)];
+      const pctX = (hit.x / canvasW * 100).toFixed(1) + '%';
+      const pctY = (hit.y / canvasH * 100).toFixed(1) + '%';
+      tooltip.style.left = pctX;
+      tooltip.style.top  = pctY;
+      tooltip.style.opacity = '1';
+    } else {
+      tooltip.style.opacity = '0';
+    }
+  });
+  canvas.addEventListener('mouseleave', ()=>{ tooltip.style.opacity='0'; });
+
+  /* ---- SCENE UPDATE ---- */
+  function updateScene(){
+    resizeCanvas();
+    rebuildFireflies();
+    startLoop();
+
+    const isDark = state.cahaya > 50;
+    sceneEl.classList.toggle('daytime', !isDark);
+    moonEl.style.opacity  = isDark ? '1' : '0';
+    sunEl.style.display   = !isDark ? 'block' : 'none';
+    sunEl.style.opacity   = !isDark ? '1'     : '0';
+
+    sceneEl.classList.toggle('has-river', lokasiConfig[state.lokasi].hasRiver);
+
+    const foggy = state.suhu < 18 && state.vegetasi > 60;
+    sceneEl.classList.toggle('foggy', foggy);
+    sceneEl.classList.toggle('polluted', state.polusi > 60);
+
+    hintEl.textContent = lokasiConfig[state.lokasi].hint +
+      (state.alat.size ? ' · Alat: ' + [...state.alat].join(', ') : '');
+
+    updateEcoBadges();
+  }
+
+  /* Handle resize */
+  const ro = new ResizeObserver(()=>{
+    resizeCanvas();
+    rebuildFireflies();
+  });
+  ro.observe(sceneEl);
+
+  /* ---- ECO BADGES ---- */
+  function updateEcoBadges(){
+    const $ = id => document.getElementById(id);
+    function badge(el, val, okThr, warnThr, okTxt, warnTxt, badTxt, invert){
+      let status;
+      if(invert){ status = val<=okThr?'ok': val<=warnThr?'warn':'bad'; }
+      else       { status = val>=okThr?'ok': val>=warnThr?'warn':'bad'; }
+      el.className='eco-badge '+status;
+      el.textContent = status==='ok'?okTxt : status==='warn'?warnTxt : badTxt;
+    }
+    badge($('eco-air'),   state.air,     70,40,'💧 Air Bersih','💧 Air Sedang','💧 Air Kotor',false);
+    badge($('eco-polusi'),state.polusi,  30,60,'💡 Gelap Ideal','💡 Polusi Sedang','💡 Polusi Tinggi',true);
+    badge($('eco-veg'),   state.vegetasi,60,30,'🌿 Vegetasi Lebat','🌿 Vegetasi Sedang','🌿 Vegetasi Jarang',false);
+    const suhuOk   = state.suhu>=20 && state.suhu<=30;
+    const suhuWarn = state.suhu>=16 && state.suhu<=35;
+    $('eco-suhu').className='eco-badge '+(suhuOk?'ok':suhuWarn?'warn':'bad');
+    $('eco-suhu').textContent='🌡️ '+(suhuOk?'Suhu Ideal':suhuWarn?'Suhu Sedang':'Suhu Ekstrem');
+  }
+
+  /* ---- LOGGING ---- */
+  let simClock = 18*60+30;
+  function addLog(msg, type=''){
+    state.logCount++;
+    const h = Math.floor(simClock/60).toString().padStart(2,'0');
+    const m = (simClock%60).toString().padStart(2,'0');
+    const line = document.createElement('div');
+    line.className='log-line'+(type?' '+type:'');
+    line.innerHTML=`<span class="log-time">[${h}.${m}]</span><span class="log-msg">${msg}</span>`;
+    logEl.appendChild(line);
+    logEl.scrollTop = logEl.scrollHeight;
+    simClock += 5 + Math.floor(Math.random()*10);
+  }
+
+  function clearLog(){
+    logEl.innerHTML='';
+    simClock = 18*60+30;
+    addLog('Lab siap. Atur kondisi ekosistem, lalu klik ▶ Mulai.');
+  }
+
+  /* ---- LOKASI SETTER ---- */
+  window.setLokasi = function(btn){
+    sfx('click');
+    document.querySelectorAll('[data-loc]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    state.lokasi = btn.dataset.loc;
+    updateScene();
+    addLog(`Lokasi dipindah ke: ${btn.textContent.trim()}`);
+  };
+
+  /* ---- ALAT TOGGLER ---- */
+  window.toggleAlat = function(btn){
+    sfx('click');
+    const tool = btn.dataset.tool;
+    if(state.alat.has(tool)){
+      state.alat.delete(tool);
+      btn.classList.remove('equipped');
+      addLog(`Alat dilepas: ${btn.textContent.trim()}`);
+    } else {
+      if(state.alat.size >= 4){
+        addLog('⚠ Maksimal 4 alat dipilih. Lepas salah satu dulu.','warn');
+        sfx('wrong'); return;
+      }
+      state.alat.add(tool);
+      btn.classList.add('equipped');
+      addLog(`Alat dipilih: ${btn.textContent.trim()}`,'good');
+    }
+    updateScene();
+  };
+
+  /* ---- SLIDERS ---- */
+  window.updateSuhu = function(el){
+    state.suhu = +el.value;
+    document.getElementById('suhuVal').textContent = state.suhu+'°C';
+    updateScene();
+  };
+
+  window.updateCahaya = function(el){
+    state.cahaya = +el.value;
+    const lvl = state.cahaya;
+    const label = lvl<20?'Sangat Gelap ●●●●●':lvl<40?'Gelap ●●●●':lvl<60?'Remang ●●●':lvl<80?'Terang ●●':'Sangat Terang ●';
+    document.getElementById('cahayaVal').textContent = label;
+    updateScene();
+  };
+
+  window.updateEko = function(){
+    state.air      = +document.getElementById('airSlider').value;
+    state.polusi   = +document.getElementById('polusiSlider').value;
+    state.vegetasi = +document.getElementById('vegetasiSlider').value;
+    const airLbl  = state.air>70?'Bersih':state.air>40?'Sedang':'Tercemar';
+    const polLbl  = state.polusi<30?'Rendah':state.polusi<65?'Sedang':'Tinggi';
+    const vegLbl  = state.vegetasi>65?'Lebat':state.vegetasi>35?'Sedang':'Jarang';
+    document.getElementById('airVal').textContent      = airLbl;
+    document.getElementById('polusiVal').textContent   = polLbl;
+    document.getElementById('vegetasiVal').textContent = vegLbl;
+    updateScene();
+  };
+
+  /* ---- RUN SIMULATION ---- */
+  let obsRunning = false;
+  let tickCount  = 0;
+  let ffCountAtCatat = 0;
+
+  startBtn.addEventListener('click', ()=>{
+    if(!state.alat.has('senter') && !obsRunning){
+      addLog('⚠ Kamu perlu membawa Senter sebelum memulai pengamatan malam hari!','warn');
+      sfx('wrong'); return;
+    }
+    obsRunning = !obsRunning;
+    sceneEl.classList.toggle('running', obsRunning);
+    if(obsRunning){
+      sfx('start');
+      startBtn.textContent='■ Hentikan';
+      catatBtn.disabled = false;
+      tickCount = 0;
+      addLog('Pengamatan dimulai. Kunang-kunang mulai terlihat...','good');
+      if(state.alat.has('termometer')) addLog(`🌡️ Suhu tercatat: ${state.suhu}°C`);
+      if(state.alat.has('stopwatch'))  addLog('⏱️ Stopwatch aktif — mengukur interval kedipan...');
+
+      state.obsInterval = setInterval(()=>{
+        tickCount++;
+        const n = calcFireflyCount();
+        ffCountAtCatat = n;
+        if(tickCount===2) addLog(`👁️ Terdeteksi ±${n} ekor kunang-kunang di sekitar lokasi.`+(n===0?' (kondisi kurang ideal)':''), n>0?'good':'warn');
+        if(tickCount===4 && state.alat.has('kamera')) addLog('📷 Foto diambil — dokumentasi pola kedipan berhasil.','good');
+        if(tickCount===5 && state.polusi>60)           addLog('⚠ Polusi cahaya tinggi — kunang-kunang sulit terlihat.','warn');
+        if(tickCount===6 && n<3)                       addLog('⚠ Populasi sangat rendah. Coba perbaiki kondisi ekosistem!','warn');
+        if(tickCount===6 && isEcoIdeal())              addLog('🌟 Semua kondisi ekosistem ideal — populasi kunang-kunang melimpah!','good');
+        else if(tickCount===6 && n>=10)                addLog('✅ Populasi optimal — ekosistem dalam kondisi baik!','good');
+        if(tickCount>8)                                clearInterval(state.obsInterval);
+      }, 1200);
+    } else {
+      sfx('stop');
+      clearInterval(state.obsInterval);
+      startBtn.textContent='▶ Mulai Pengamatan';
+      addLog('Pengamatan dihentikan.');
+    }
+  });
+
+  /* ---- CATAT DATA ---- */
+  let lastObsText = '';
+  catatBtn.addEventListener('click', ()=>{
+    sfx('data');
+    const n = ffCountAtCatat || calcFireflyCount();
+    const cfg = lokasiConfig[state.lokasi];
+
+    const waktuOpt=['18.45–19.10','19.00–19.30','19.15–19.45','19.30–20.00'];
+    const polaOpt = n>8
+      ? ['berkedip cepat dan berirama (±2 kali/detik)','berkedip sinkron secara berkelompok']
+      : n>3
+      ? ['berkedip lambat dan stabil (±1 kali/3 detik)','berkedip tidak beraturan']
+      : ['jarang berkedip, redup dan terisolasi'];
+    const warna = state.polusi<35?'kuning kehijauan':state.polusi<65?'kuning pucat':'kuning kecokelatan (redup)';
+    const w = waktuOpt[Math.floor(Math.random()*waktuOpt.length)];
+    const p = polaOpt[Math.floor(Math.random()*polaOpt.length)];
+    const alatList = state.alat.size ? [...state.alat].join(', ') : 'tidak ada';
+    const kondisi = [
+      `Suhu: ${state.suhu}°C`,
+      `Kualitas air: ${state.air>70?'bersih':state.air>40?'sedang':'tercemar'}`,
+      `Polusi cahaya: ${state.polusi<30?'rendah':state.polusi<65?'sedang':'tinggi'}`,
+      `Vegetasi: ${state.vegetasi>65?'lebat':state.vegetasi>35?'sedang':'jarang'}`,
+    ].join('; ');
+    const lokasiNames = {sungai:'Tepi Sungai',sawah:'Tepi Sawah',hutan:'Tepi Hutan',kota:'Pinggir Kota'};
+
+    lastObsText = `Lokasi: ${lokasiNames[state.lokasi]}. `
+                + `Alat: ${alatList}. `
+                + `Jumlah kunang-kunang teramati: ±${n} ekor. `
+                + `Waktu paling aktif: pukul ${w}. `
+                + `Pola kedipan: ${p}. `
+                + `Warna cahaya: ${warna}. `
+                + `Kondisi lingkungan — ${kondisi}.`;
+
+    document.getElementById('obsResult').innerHTML =
+      `<b>Lokasi:</b> ${lokasiNames[state.lokasi]}<br>`+
+      `<b>Alat digunakan:</b> ${alatList}<br>`+
+      `<b>Jumlah:</b> ±${n} ekor<br>`+
+      `<b>Waktu aktif:</b> ${w}<br>`+
+      `<b>Pola kedipan:</b> ${p}<br>`+
+      `<b>Warna cahaya:</b> ${warna}<br>`+
+      `<b>Kondisi:</b> ${kondisi}`;
+
+    document.getElementById('obsDataWrap').style.display = 'flex';
+    document.getElementById('obsDataWrap').style.flexDirection = 'column';
+    addLog('📋 Data lapangan berhasil dicatat!','good');
+    if(state.alat.has('catat')) addLog('📓 Buku catatan digunakan — data lebih lengkap.','good');
+  });
+
+  document.getElementById('useInLkpd').addEventListener('click', ()=>{
+    sfx('click');
+    document.getElementById('lkpd-q1').value = lastObsText;
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab==='lkpd'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active', p.id==='lkpd'));
+  });
+
+  /* ---- RESET LAB ---- */
+  function resetLab(){
+    sfx('reset');
+    obsRunning = false;
+    clearInterval(state.obsInterval);
+    sceneEl.classList.remove('running');
+    startBtn.textContent='▶ Mulai Pengamatan';
+    catatBtn.disabled = true;
+    tickCount = 0; ffCountAtCatat = 0;
+    state.lokasi='sungai'; state.alat.clear();
+    state.suhu=24; state.cahaya=10; state.air=85; state.polusi=10; state.vegetasi=75;
+    document.getElementById('suhuSlider').value=24;
+    document.getElementById('cahayaSlider').value=10;
+    document.getElementById('airSlider').value=85;
+    document.getElementById('polusiSlider').value=10;
+    document.getElementById('vegetasiSlider').value=75;
+    document.getElementById('suhuVal').textContent='24°C';
+    document.getElementById('cahayaVal').textContent='Gelap ●●●●';
+    document.getElementById('airVal').textContent='Bersih';
+    document.getElementById('polusiVal').textContent='Rendah';
+    document.getElementById('vegetasiVal').textContent='Lebat';
+    document.querySelectorAll('[data-loc]').forEach((b,i)=>b.classList.toggle('active',i===0));
+    document.querySelectorAll('[data-tool]').forEach(b=>b.classList.remove('equipped'));
+    document.getElementById('obsDataWrap').style.display='none';
+    clearLog();
+    updateScene();
+  }
+  resetObsBtn.addEventListener('click', resetLab);
+
+  /* ---- INIT ---- */
+  updateScene();
+  updateEcoBadges();
+  startLoop(); /* Always animate even before Mulai pressed */
+
+  window._resetLabObs = resetLab;
+  window._lastObsTextGetter = ()=>lastObsText;
+  window._refreshFireflyScene = function(){ resizeCanvas(); rebuildFireflies(); };
+})();
+
+/* ===================== SIMULASI: latihan struktur ===================== */
+const sentences = [
+  {id:1, text:'Kunang-kunang adalah serangga kecil dari famili Lampyridae yang mampu menghasilkan cahaya melalui proses bioluminesensi.', cat:'pu'},
+  {id:2, text:'Di dunia terdapat lebih dari 2.000 spesies kunang-kunang yang tersebar di daerah tropis dan beriklim sedang.', cat:'pu'},
+  {id:3, text:'Tubuh kunang-kunang dewasa berukuran sekitar 1–2,5 cm dengan bagian perut yang mengandung organ penghasil cahaya.', cat:'db'},
+  {id:4, text:'Kunang-kunang jantan biasanya terbang sambil mengeluarkan kedipan cahaya berirama untuk menarik perhatian betina.', cat:'db'},
+  {id:5, text:'Keberadaan kunang-kunang di suatu wilayah dapat menjadi indikator bahwa lingkungan tersebut masih bersih dan minim polusi.', cat:'dm'},
+  {id:6, text:'Oleh karena itu, kelestarian kunang-kunang perlu dijaga sebagai bagian dari upaya pelestarian lingkungan.', cat:'dm'}
+];
+let selectedCard = null;
+let placedCount = 0;
+const poolEl = document.getElementById('cardPool');
+const scoreEl = document.getElementById('skorStruktur');
+
+function shuffleArr(arr){ return arr.map(v=>({v,r:Math.random()})).sort((a,b)=>a.r-b.r).map(o=>o.v); }
+
+function buildPool(){
+  poolEl.innerHTML='';
+  document.querySelectorAll('.zone-body').forEach(z=>z.innerHTML='');
+  placedCount = 0;
+  selectedCard = null;
+  scoreEl.textContent = `Skor: 0/${sentences.length}`;
+  document.getElementById('strukturSukses').style.display='none';
+  shuffleArr(sentences).forEach(s=>{
+    const card = document.createElement('button');
+    card.className='sentence-card';
+    card.type='button';
+    card.dataset.cat = s.cat;
+    card.textContent = s.text;
+    card.addEventListener('click', ()=> selectCard(card));
+    poolEl.appendChild(card);
+  });
+}
+function selectCard(card){
+  sfx('click');
+  document.querySelectorAll('.sentence-card').forEach(c=>c.classList.remove('selected'));
+  card.classList.add('selected');
+  selectedCard = card;
+}
+document.querySelectorAll('.zone').forEach(zone=>{
+  zone.addEventListener('click', ()=>{
+    if(!selectedCard) return;
+    const body = zone.querySelector('.zone-body');
+    if(selectedCard.dataset.cat === zone.dataset.cat){
+      sfx('correct');
+      body.appendChild(selectedCard);
+      selectedCard.classList.remove('selected');
+      selectedCard.classList.add('placed');
+      selectedCard.disabled = true;
+      placedCount++;
+      scoreEl.textContent = `Skor: ${placedCount}/${sentences.length}`;
+      selectedCard = null;
+      if(placedCount === sentences.length){
+        sfx('success');
+        document.getElementById('strukturSukses').style.display='block';
+      }
+    } else {
+      sfx('wrong');
+      zone.classList.remove('shake'); void zone.offsetWidth; zone.classList.add('shake');
+      setTimeout(()=>zone.classList.remove('shake'),420);
+    }
+  });
+});
+document.getElementById('shuffleStruktur').addEventListener('click', ()=>{ sfx('click'); buildPool(); });
+buildPool();
+
+/* ===================== LKPD ===================== */
+document.getElementById('printLkpd').addEventListener('click', ()=>{ sfx('click'); window.print(); });
+document.getElementById('resetLkpd').addEventListener('click', ()=>{
+  sfx('reset');
+  document.querySelectorAll('.lkpd-input').forEach(el=>el.value='');
+});
+
+/* ===================== RESET GLOBAL ===================== */
+document.getElementById('resetAll').addEventListener('click', ()=>{
+  sfx('reset');
+  switchTab('tujuan');
+  document.querySelectorAll('[data-info]').forEach(x=>x.classList.remove('active-info'));
+  document.getElementById('contohTitle').textContent = 'Pilih salah satu kartu struktur atau ciri kebahasaan';
+  document.getElementById('contohText').textContent = 'Klik salah satu kartu struktur teks atau chip ciri kebahasaan di atas untuk melihat penjelasan dan contoh kalimatnya pada teks tentang kunang-kunang.';
+  document.querySelectorAll('.step-btn').forEach(x=>x.classList.remove('active'));
+  document.getElementById('prosedurDetail').textContent = 'Klik salah satu nomor langkah di atas untuk melihat penjelasannya.';
+  document.querySelectorAll('.subtab-btn').forEach((b,i)=>b.classList.toggle('active', i===0));
+  document.querySelectorAll('.subview').forEach((v,i)=>v.classList.toggle('active', i===0));
+  if(typeof window._resetLabObs === 'function') window._resetLabObs();
+  buildPool();
+  document.querySelectorAll('.lkpd-input').forEach(el=>el.value='');
+});
+
+/* ===================== REFLEKSI ===================== */
+(function(){
+  const feedbackMsgs = [
+    "Semangat belajarmu luar biasa! Terus eksplorasi dan jadikan setiap pengamatan sebagai petualangan ilmiah.",
+    "Refleksi yang mendalam! Dengan menyadari proses belajarmu, kamu sudah selangkah lebih maju.",
+    "Kamu sudah berani jujur tentang tantangan belajarmu — itu adalah kunci untuk terus berkembang!",
+    "Terima kasih telah merefleksikan pengalamanmu. Setiap pertanyaan yang kamu ajukan membuat ilmu makin bermakna.",
+    "Luar biasa! Refleksimu menunjukkan bahwa kamu bukan hanya belajar materi, tapi juga belajar tentang dirimu sendiri.",
+  ];
+
+  document.getElementById("submitRfx").addEventListener("click", ()=>{
+    sfx("success");
+    const filled = document.querySelectorAll(".rfx-input");
+    let count = 0;
+    filled.forEach(f=>{ if(f.value.trim()) count++; });
+    const fb = document.getElementById("rfxFeedback");
+    const fbText = document.getElementById("rfxFeedbackText");
+    if(count === 0){
+      sfx("wrong");
+      fbText.textContent = "Isi setidaknya satu pertanyaan refleksi sebelum menyimpan.";
+      fb.style.display = "flex";
+      return;
+    }
+    const msg = feedbackMsgs[Math.floor(Math.random()*feedbackMsgs.length)];
+    fbText.textContent = "Kamu mengisi " + count + " dari 6 pertanyaan. " + msg;
+    fb.style.display = "flex";
+    fb.scrollIntoView({behavior:"smooth", block:"nearest"});
+  });
+
+  document.getElementById("resetRfx").addEventListener("click", ()=>{
+    sfx("reset");
+    document.querySelectorAll(".rfx-input").forEach(f=>f.value="");
+    document.getElementById("rfxFeedback").style.display="none";
+  });
+})();
+
+</script>
+</body>
+</html>
